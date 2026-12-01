@@ -1,11 +1,11 @@
-# iCatch range — Surveillance Systems
+# iCatch website
 
-Static site for the iCatch CCTV range sold and installed by Surveillance Systems (Karachi). Main all-brands site: https://sscctv.net.
+Static website for iCatch security cameras and recorders. The layout follows a manufacturer-site structure (hero carousel, products mega-menu, categories, solutions, where to buy).
 
 - Pure static HTML/CSS/JS. No build step, no server. Deploys to Vercel as-is (`vercel.json` enables clean URLs).
-- **Product data:** `js/data.js` (models, specs, FAQ). Models and photos come from sscctv.net.
-- **Contact details:** the `SITE` object in `js/main.js`.
-- **Leads:** the quote form opens WhatsApp (923000422824) with the request pre-filled, or email as a fallback. Nothing is stored on a server, so nothing can be lost.
-- **No prices on purpose:** every "Get price" button opens WhatsApp.
+- **Products and FAQ:** `js/data.js`.
+- **Contact details:** the `SITE` object in `js/main.js`. **These are placeholders: replace them before launch.**
+- **Enquiries:** the Where to Buy form (customer or dealer mode) opens WhatsApp with the message pre-filled, or email as a fallback. Nothing is stored on a server.
+- **Before launch:** confirm every model, spec and photo against iCatch's official datasheets, and confirm the dealer-network wording matches how iCatch actually sells.
 
 Local preview: run any static server from this folder that supports clean URLs, e.g. `npx serve .`

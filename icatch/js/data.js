@@ -1,5 +1,5 @@
-// iCatch range stocked by Surveillance Systems, Karachi.
-// Models and photos come from sscctv.net. No prices are listed on purpose: pricing goes through WhatsApp.
+// iCatch product catalogue. Pricing is not listed: enquiries go through WhatsApp / authorised dealers.
+// TODO: confirm every model, spec and photo against iCatch's official datasheets before launch.
 const CATEGORIES = [
   { slug: 'ip', name: 'IP / Network cameras' },
   { slug: 'ahd', name: 'AHD cameras' },
@@ -32,16 +32,16 @@ const PRODUCTS = [
     description: 'Outdoor AHD bullet, the most economical way to cover a home or shop with a DVR system.',
     specs: { Model: 'IA-BLC201-A', Type: 'AHD (analog HD) bullet', Resolution: '2MP (1080p)', Recorder: 'DVR', 'Best for': 'Budget outdoor coverage' } },
   { id: 'recorders', category: 'recorders', name: 'iCatch DVR & NVR Recorders', img: 'h.265ivr-300x189.jpg',
-    description: 'H.265 recorders for AHD (DVR) and IP (NVR) systems, from small home setups to high-channel industrial systems. Tell us how many cameras you have and we will recommend the right channel count and hard-drive size.',
-    specs: { Compression: 'H.265', Types: 'DVR (AHD) and NVR (IP)', Channels: 'Matched to your camera count: ask us', 'Remote view': 'Phone app set up at installation' } }
+    description: 'H.265 recorders for AHD (DVR) and IP (NVR) systems, from small home setups to high-channel industrial systems. Choose the channel count to match your cameras; our dealers can help size the hard drive for how long you need to keep footage.',
+    specs: { Compression: 'H.265', Types: 'DVR (AHD) and NVR (IP)', Channels: 'Multiple options: enquire for details', 'Remote view': 'Live and playback on phone, tablet or PC' } }
 ];
 
 const FAQS = [
-  { q: 'Are these genuine iCatch products?', a: 'Yes. Surveillance Systems has supplied genuine, warrantied CCTV equipment from its Karachi office since 2000, never grey-market stock. Ask us for warranty terms on any model.' },
-  { q: 'Why are there no prices on the site?', a: 'CCTV pricing moves with the dollar rate and stock. Rather than show numbers that go stale, we send you current pricing on WhatsApp, usually the same day. Dealers and bulk buyers get bulk rates.' },
-  { q: 'IP or AHD: which should I choose?', a: 'IP (network) cameras give the sharpest picture (up to 8MP) and run on a single network cable with power over the same cable (PoE). AHD cameras run on coaxial cable with a DVR. They cost less and are the easy choice if your building already has coaxial wiring. Not sure? We\'ll tell you during the free site survey.' },
-  { q: 'How many cameras do I need?', a: 'Count the ways in (gates, doors, shutters), then the places money or stock sits (counters, stores, yards). A typical house needs 4–6, a shop 4–8, and a factory or warehouse 16 or more. A free site survey gives you an exact number.' },
-  { q: 'Can I watch my cameras on my phone?', a: 'Yes. We set up remote viewing on your phone, tablet or PC at installation, so you can watch live and recorded footage from anywhere.' },
-  { q: 'Do you install, or only supply?', a: 'Both. We supply retail and bulk across Pakistan, and our in-house technicians install, configure and hand over the system in and around Karachi. We also offer maintenance (AMC) plans.' },
-  { q: 'Do you supply dealers?', a: 'Yes. We supply iCatch in bulk to dealers and installers across Pakistan. Message us on WhatsApp with your quantities.' }
+  { q: 'Where can I buy iCatch products?', a: 'iCatch cameras and recorders are sold through authorised dealers and installers. Send us an enquiry and we\'ll connect you with one near you.' },
+  { q: 'Why are there no prices on the site?', a: 'Prices vary by dealer, quantity and market conditions. Send an enquiry on WhatsApp and you\'ll get current pricing for the models you need.' },
+  { q: 'IP or AHD: which should I choose?', a: 'IP (network) cameras give the sharpest picture, up to 8MP in the iCatch range, and connect over network cable to an NVR. AHD cameras run on coaxial cable with a DVR. They cost less and are the easy choice if a building already has coaxial wiring.' },
+  { q: 'How many cameras do I need?', a: 'Count the ways in (gates, doors, shutters), then the places money or stock sits (counters, stores, yards). A typical house needs 4–6, a shop 4–8, and a factory or warehouse 16 or more.' },
+  { q: 'Can I watch my cameras on my phone?', a: 'Yes. iCatch recorders support remote viewing, so you can watch live and recorded footage on a phone, tablet or PC from anywhere with internet.' },
+  { q: 'What does H.265 mean?', a: 'H.265 is a video compression standard. Compared with the older H.264 it needs considerably less storage and bandwidth for similar picture quality, so the same hard drive keeps more days of recording.' },
+  { q: 'How do I become an iCatch dealer?', a: 'Use the dealer enquiry on the Where to Buy page or message us on WhatsApp with your company name, city and expected volumes.' }
 ];

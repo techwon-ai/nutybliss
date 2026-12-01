@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="/css/style.css">
-<title>iCatch product | Surveillance Systems</title>
-<meta name="description" content="iCatch surveillance product details and specifications.">
+<title>Product | iCatch</title>
+<meta name="description" content="iCatch security camera and recorder details and specifications.">
 <style>
 .pd { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
 .pd-media { position: relative; aspect-ratio: 1; border-radius: 20px; border: 1px solid var(--line); display: grid; place-items: center; background: #fff; overflow: hidden; }
@@ -49,7 +49,7 @@ const el = document.getElementById('pd');
 if (!p) {
   el.innerHTML = '<h1>Product not found</h1><p class="muted">It may have been discontinued. <a href="/shop" style="color:var(--accent)">Browse current products</a>.</p>';
 } else {
-  document.title = `iCatch ${p.name}${p.specs.Model ? ' ' + p.specs.Model : ''} | Surveillance Systems`;
+  document.title = `iCatch ${p.name}${p.specs.Model ? ' ' + p.specs.Model : ''} | iCatch`;
   el.innerHTML = `
     <div class="pd">
       <div class="pd-media">${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}<img src="/img/${esc(p.img)}" alt="iCatch ${esc(p.name)}"></div>
@@ -58,12 +58,12 @@ if (!p) {
         <h1>${esc(p.name)}</h1>
         <p class="lead">${esc(p.description)}</p>
         <div class="buy">
-          <a class="btn btn-wa" href="${waLink(`Hi, please share the price and availability for iCatch ${p.name} (${modelOf(p)}).`)}" target="_blank" rel="noopener">${ICON.wa} Get price on WhatsApp</a>
+          <a class="btn btn-wa" href="${waLink(`Hi, I'd like price and availability for iCatch ${p.name} (${modelOf(p)}).`)}" target="_blank" rel="noopener">${ICON.wa} Get price on WhatsApp</a>
           <div class="qty"><button type="button" data-step="-1" aria-label="Decrease">−</button><input id="qty" type="number" min="1" max="999" value="1" aria-label="Quantity"><button type="button" data-step="1" aria-label="Increase">+</button></div>
           <button class="btn btn-ghost" id="add">Add to enquiry</button>
         </div>
         <table class="specs"><tbody>${Object.entries(p.specs).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
-        <p class="note">Need installation too? <a href="/quote" style="color:var(--accent)">Book a free site survey</a>. Buying in bulk? Mention your quantity on WhatsApp for dealer rates.</p>
+        <p class="note">Looking for installation? <a href="/quote" style="color:var(--accent)">Find an authorised dealer</a>. Dealers can request trade pricing on WhatsApp.</p>
       </div>
     </div>`;
   const qty = document.getElementById('qty');

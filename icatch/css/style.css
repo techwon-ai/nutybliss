@@ -17,6 +17,7 @@
   --mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 img, svg { display: block; max-width: 100%; }
@@ -56,7 +57,7 @@ p { margin: 0 0 1em; }
 .site-header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); }
 .nav { display: flex; align-items: center; gap: 36px; height: 72px; }
 .logo { display: flex; align-items: center; gap: 14px; flex: none; }
-.logo-brand { height: 26px; width: auto; }
+.logo-brand { height: 30px; width: auto; }
 .logo-sep { width: 1px; height: 30px; background: var(--line); }
 .logo-dealer { height: 34px; width: auto; }
 .nav-links { display: flex; gap: 4px; height: 100%; }

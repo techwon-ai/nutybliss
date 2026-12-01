@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="/css/style.css">
-<title>Get a quote or free site survey | Surveillance Systems</title>
-<meta name="description" content="Request iCatch CCTV pricing or book a free site survey in Karachi. Replies on WhatsApp.">
+<title>Where to Buy &amp; Contact | iCatch</title>
+<meta name="description" content="Find an authorised iCatch dealer, request pricing, or apply to become an iCatch dealer.">
 <style>
 .q-layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: start; }
 @media (max-width: 900px) { .q-layout { grid-template-columns: 1fr; } }
@@ -30,28 +30,30 @@
 <header id="site-header"></header>
 <main>
   <section class="page-hero"><div class="wrap">
-    <span class="eyebrow">Quote · site survey · bulk orders</span>
-    <h1>Tell us what you need</h1>
-    <p>Fill this in and press send. It opens WhatsApp with your request ready to go, so it reaches our team directly. Prefer to call? <a href="tel:+922134386970" style="color:var(--accent)">+92 21 3438 6970</a>.</p>
+    <div class="crumbs"><a href="/">Home</a> / Where to buy</div>
+    <h1>Where to buy &amp; contact</h1>
+    <p>Looking for pricing, a dealer near you, or want to become an iCatch dealer? Fill this in and press send. It opens WhatsApp with your message ready to go.</p>
   </div></section>
   <section style="padding-top:40px"><div class="wrap q-layout">
-    <div class="card" id="survey">
+    <div class="card" id="dealer" style="scroll-margin-top:90px">
       <div id="form-wrap">
-        <h2 style="font-size:26px">Your details</h2>
+        <h2 style="font-size:26px">Send an enquiry</h2>
+        <div class="filters" id="mode" role="tablist" style="margin:8px 0 22px"><button type="button" class="chip active" data-mode="customer">I'm a customer</button><button type="button" class="chip" data-mode="dealer">I'm a dealer / installer</button></div>
         <form id="quote-form" novalidate>
           <div class="form-2">
             <div class="field"><label for="name">Name *</label><input id="name" name="name" autocomplete="name" required><span class="err"></span></div>
             <div class="field"><label for="phone">Phone / WhatsApp *</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="03XX XXXXXXX" required><span class="err"></span></div>
+            <div class="field dealer-only" hidden><label for="company">Company name *</label><input id="company" name="company" autocomplete="organization"><span class="err"></span></div>
             <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"><span class="err"></span></div>
             <div class="field"><label for="city">City *</label><input id="city" name="city" autocomplete="address-level2" required><span class="err"></span></div>
-            <div class="field"><label for="property">Property type</label><select id="property" name="property">
-              <option>House</option><option>Shop / retail</option><option>Office / bank</option><option>Factory / warehouse</option><option>School / hospital</option><option>Hotel / restaurant</option><option>I am a dealer / installer</option><option>Other</option></select></div>
-            <div class="field"><label for="cameras">Roughly how many cameras?</label><select id="cameras" name="cameras">
+            <div class="field customer-only"><label for="property">Property type</label><select id="property" name="property">
+              <option>House</option><option>Shop / retail</option><option>Office / bank</option><option>Factory / warehouse</option><option>School / hospital</option><option>Hotel / restaurant</option><option>Other</option></select></div>
+            <div class="field customer-only"><label for="cameras">Roughly how many cameras?</label><select id="cameras" name="cameras">
               <option>Not sure</option><option>1–4</option><option>5–8</option><option>9–16</option><option>17+</option></select></div>
           </div>
-          <div class="field"><label for="service">What do you need?</label><select id="service" name="service">
-            <option>Free site survey + installation</option><option>Pricing for equipment only</option><option>Bulk / dealer pricing</option><option>Repair or upgrade an existing system</option><option>Maintenance (AMC) plan</option></select></div>
-          <div class="field"><label for="message">Anything else?</label><textarea id="message" name="message" rows="4" placeholder="e.g. two gates and a roof, area: Gulshan-e-Iqbal"></textarea></div>
+          <div class="field customer-only"><label for="service">What do you need?</label><select id="service" name="service">
+            <option>Pricing</option><option>Find a dealer / installer near me</option><option>Product advice</option><option>Warranty / technical support</option></select></div>
+          <div class="field"><label for="message">Anything else?</label><textarea id="message" name="message" rows="4" placeholder="e.g. two gates and a roof; or for dealers: monthly volumes, brands you carry"></textarea></div>
           <button class="btn btn-wa" type="submit" style="width:100%"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2z"/></svg> Send on WhatsApp</button>
           <p class="muted" style="font-size:13px;margin:12px 0 0">No WhatsApp? <a id="mail-alt" href="#" style="color:var(--accent)">Send by email instead</a>. We only use your details to reply.</p>
         </form>
@@ -78,7 +80,7 @@ const basketEl = document.getElementById('basket');
 function renderList() {
   const items = List.read();
   if (!items.length) {
-    basketEl.innerHTML = '<p class="muted" style="margin:0">Empty, which is fine: many customers start with a survey. <a href="/shop" style="color:var(--accent)">Browse iCatch models</a></p>';
+    basketEl.innerHTML = '<p class="muted" style="margin:0">Empty. Add products to include them in your enquiry. <a href="/shop" style="color:var(--accent)">Browse iCatch models</a></p>';
     return;
   }
   basketEl.innerHTML = items.map(i => { const p = findProduct(i.id); return `
@@ -101,6 +103,15 @@ document.getElementById('contact-list').innerHTML = `
   <li class="muted">${SITE.hours}</li>`;
 
 const form = document.getElementById('quote-form');
+let mode = 'customer';
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('#mode .chip').forEach(c => c.classList.toggle('active', c.dataset.mode === m));
+  form.querySelectorAll('.dealer-only').forEach(el => el.hidden = m !== 'dealer');
+  form.querySelectorAll('.customer-only').forEach(el => el.hidden = m === 'dealer');
+}
+document.getElementById('mode').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) setMode(c.dataset.mode); });
+setMode(location.hash === '#dealer' ? 'dealer' : 'customer');
 function validate() {
   form.querySelectorAll('.field').forEach(f => { f.classList.remove('invalid'); const er = f.querySelector('.err'); if (er) er.textContent = ''; });
   const v = Object.fromEntries(new FormData(form));
@@ -109,7 +120,8 @@ function validate() {
   if (v.name.length < 2) errors.name = 'Please enter your name.';
   if (!/^[+\d][\d\s-]{6,18}$/.test(v.phone)) errors.phone = 'Please enter a valid phone number.';
   if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) errors.email = 'That email address doesn\'t look right.';
-  if (!v.city) errors.city = 'Which city or area is the property in?';
+  if (!v.city) errors.city = 'Which city or area are you in?';
+  if (mode === 'dealer' && v.company.length < 2) errors.company = 'Please enter your company name.';
   for (const [k, msg] of Object.entries(errors)) {
     const f = form.querySelector(`[name=${k}]`).closest('.field');
     f.classList.add('invalid'); f.querySelector('.err').textContent = msg;
@@ -118,9 +130,13 @@ function validate() {
   return v;
 }
 function message(v) {
-  const lines = ['Hi Surveillance Systems, I\'d like a quote for iCatch CCTV.', '', `Name: ${v.name}`, `Phone: ${v.phone}`];
+  const dealer = mode === 'dealer';
+  const lines = [dealer ? 'Hi iCatch, I\'m interested in becoming a dealer / installer.' : 'Hi iCatch, I have an enquiry.', '', `Name: ${v.name}`];
+  if (dealer) lines.push(`Company: ${v.company}`);
+  lines.push(`Phone: ${v.phone}`);
   if (v.email) lines.push(`Email: ${v.email}`);
-  lines.push(`City / area: ${v.city}`, `Property: ${v.property}`, `Cameras: ${v.cameras}`, `Need: ${v.service}`);
+  lines.push(`City / area: ${v.city}`);
+  if (!dealer) lines.push(`Property: ${v.property}`, `Cameras: ${v.cameras}`, `Need: ${v.service}`);
   const items = List.read();
   if (items.length) {
     lines.push('', 'Products:');
@@ -130,7 +146,7 @@ function message(v) {
   return lines.join('\n');
 }
 function done(via) {
-  document.getElementById('form-wrap').innerHTML = `<div class="success"><span class="eyebrow">Almost done</span><h2 style="margin-top:12px">Press send in ${via}</h2><p class="muted">We've prepared your message. Once you send it, our team will reply with pricing or a survey time. Didn't open? Call <a href="tel:${SITE.phoneHref}" style="color:var(--accent)">${SITE.phone}</a>.</p><a href="/" class="btn btn-ghost">Back to home</a></div>`;
+  document.getElementById('form-wrap').innerHTML = `<div class="success"><span class="eyebrow">Almost done</span><h2 style="margin-top:12px">Press send in ${via}</h2><p class="muted">We've prepared your message. Once you send it, we'll get back to you. Didn't open? Call <a href="tel:${SITE.phoneHref}" style="color:var(--accent)">${SITE.phone}</a>.</p><a href="/" class="btn btn-ghost">Back to home</a></div>`;
 }
 form.addEventListener('submit', e => {
   e.preventDefault();
@@ -141,7 +157,7 @@ form.addEventListener('submit', e => {
 document.getElementById('mail-alt').addEventListener('click', e => {
   e.preventDefault();
   const v = validate(); if (!v) return;
-  location.href = `mailto:${SITE.email}?subject=${encodeURIComponent('iCatch CCTV quote request: ' + v.name)}&body=${encodeURIComponent(message(v))}`;
+  location.href = `mailto:${SITE.email}?subject=${encodeURIComponent('iCatch enquiry: ' + v.name)}&body=${encodeURIComponent(message(v))}`;
   done('your email app');
 });
 </script>

@@ -1,13 +1,13 @@
-// ── iCatch range · Surveillance Systems ── shared site code (static, no server)
+// ── iCatch website ── shared site code (static, no server)
+// TODO before launch: replace these PLACEHOLDER contact details with iCatch's real ones.
 const SITE = {
-  business: 'Surveillance Systems',
-  phone: '+92 21 3438 6970',
-  phoneHref: '+922134386970',
-  whatsapp: '923000422824',
-  email: 'surveillancesystems.ss@gmail.com',
-  address: 'Suite # 01, First Floor, 1/3-B, Main Shahra-e-Faisal, Karachi',
-  hours: 'Mon–Sat, 10:00 AM – 7:00 PM',
-  mainSite: 'https://sscctv.net'
+  brand: 'iCatch',
+  phone: '+92 300 0000000',        // PLACEHOLDER
+  phoneHref: '+923000000000',      // PLACEHOLDER
+  whatsapp: '923000000000',        // PLACEHOLDER (international format, digits only)
+  email: 'info@example.com',       // PLACEHOLDER
+  address: 'Head office address',  // PLACEHOLDER
+  hours: 'Mon–Sat, 10:00 AM – 7:00 PM' // PLACEHOLDER
 };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -88,16 +88,14 @@ function renderChrome() {
   if (header) {
     header.insertAdjacentHTML('beforebegin', `
       <div class="topbar"><div class="wrap">
-        <span class="topbar-msg">Genuine iCatch from ${SITE.business}, Karachi · since 2000</span>
-        <span class="topbar-links"><a href="tel:${SITE.phoneHref}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a href="${SITE.mainSite}">sscctv.net</a></span>
+        <span class="topbar-msg">iCatch · Smart security cameras &amp; recorders</span>
+        <span class="topbar-links"><a href="tel:${SITE.phoneHref}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a href="/quote">Where to buy</a></span>
       </div></div>`);
     header.className = 'site-header';
     header.innerHTML = `
       <nav class="wrap nav" aria-label="Main">
-        <a href="/" class="logo" aria-label="iCatch by Surveillance Systems, home">
+        <a href="/" class="logo" aria-label="iCatch, home">
           <img src="/img/brand-icatch.png" alt="iCatch" class="logo-brand" width="228" height="62">
-          <span class="logo-sep"></span>
-          <img src="/img/ss-logo.png" alt="Surveillance Systems" class="logo-dealer" width="653" height="261">
         </a>
         <div class="nav-links" id="nav-links">
           <div class="nav-item"><a href="/shop" class="${act('/shop')}">Products</a>
@@ -109,7 +107,7 @@ function renderChrome() {
             </div></div>
           </div>
           <div class="nav-item"><a href="/solutions" class="${act('/solutions')}">Solutions</a></div>
-          <div class="nav-item"><a href="/installation" class="${act('/installation')}">Installation &amp; Support</a></div>
+          <div class="nav-item"><a href="/installation" class="${act('/installation')}">Support</a></div>
           <div class="nav-item"><a href="/faq" class="${act('/faq')}">FAQ</a></div>
           <div class="nav-item"><a href="/quote" class="${act('/quote')}">Where to Buy</a></div>
         </div>
@@ -132,22 +130,22 @@ function renderChrome() {
       <div class="wrap">
         <div class="footer-grid">
           <div>
-            <img src="/img/ss-logo-white.png" alt="Surveillance Systems" style="height:48px;width:auto;margin-bottom:16px">
-            <p>Genuine iCatch cameras and recorders: retail, bulk supply for dealers, and professional installation across Pakistan since 2000.</p>
+            <img src="/img/brand-icatch.png" alt="iCatch" style="height:30px;width:auto;margin-bottom:16px;background:#fff;padding:6px 10px;border-radius:3px">
+            <p>iCatch IP and AHD cameras, DVRs and NVRs: reliable video security for homes, businesses and industry.</p>
           </div>
           <div><h4>Products</h4><ul>
             <li><a href="/shop?category=ip">IP / Network cameras</a></li><li><a href="/shop?category=ahd">AHD cameras</a></li><li><a href="/shop?category=recorders">DVR / NVR recorders</a></li></ul></div>
           <div><h4>Solutions</h4><ul>
             <li><a href="/solutions#home">Homes</a></li><li><a href="/solutions#retail">Retail</a></li><li><a href="/solutions#office">Offices &amp; banks</a></li><li><a href="/solutions#industrial">Industrial</a></li></ul></div>
           <div><h4>Support</h4><ul>
-            <li><a href="/installation">Installation</a></li><li><a href="/faq">FAQ</a></li><li><a href="/quote">Get a quote</a></li><li><a href="${SITE.mainSite}">All brands: sscctv.net</a></li></ul></div>
+            <li><a href="/installation">Support</a></li><li><a href="/faq">FAQ</a></li><li><a href="/quote">Where to buy</a></li><li><a href="/quote#dealer">Become a dealer</a></li></ul></div>
           <div><h4>Contact</h4><ul>
             <li><a href="tel:${SITE.phoneHref}">${SITE.phone}</a></li>
-            <li><a href="https://wa.me/${SITE.whatsapp}" target="_blank" rel="noopener">WhatsApp 0300 0422824</a></li>
+            <li><a href="https://wa.me/${SITE.whatsapp}" target="_blank" rel="noopener">WhatsApp</a></li>
             <li><a href="mailto:${SITE.email}" style="word-break:break-all">${SITE.email}</a></li>
             <li>${SITE.address}</li><li>${SITE.hours}</li></ul></div>
         </div>
-        <div class="footer-bottom"><span>© ${new Date().getFullYear()} Surveillance Systems – Innovative Solutions.</span><span>iCatch is a trademark of its respective owner. Sold and installed by Surveillance Systems.</span></div>
+        <div class="footer-bottom"><span>© ${new Date().getFullYear()} iCatch. All rights reserved.</span><span><a href="/faq">FAQ</a> · <a href="/quote">Contact</a></span></div>
       </div>`;
   }
   if (!document.querySelector('.wa-float')) {
