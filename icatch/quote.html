@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc21a'/%3E%3Cpath d='M5 16s4-7 11-7 11 7 11 7-4 7-11 7S5 16 5 16z' fill='%230a0d12'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffc21a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<title>Get a quote or free site survey | Surveillance Systems</title>
+<meta name="description" content="Request iCatch CCTV pricing or book a free site survey in Karachi. Replies on WhatsApp.">
+<style>
+.q-layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: start; }
+@media (max-width: 900px) { .q-layout { grid-template-columns: 1fr; } }
+.line { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.line .thumb { width: 64px; height: 48px; border-radius: 8px; background: #fff; overflow: hidden; }
+.line .thumb img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+.line h4 { margin: 0; font-size: 16px; }
+.line .sub { font-size: 13px; color: var(--muted); }
+.line-ctl { display: flex; align-items: center; gap: 8px; }
+.line-ctl input { width: 52px; text-align: center; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+.line-ctl button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 13px; text-decoration: underline; }
+.success { text-align: center; padding: 48px 28px; }
+.contact-list { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+.contact-list a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <section class="page-hero"><div class="wrap">
+    <span class="eyebrow">Quote · site survey · bulk orders</span>
+    <h1>Tell us what you need</h1>
+    <p>Fill this in and press send. It opens WhatsApp with your request ready to go, so it reaches our team directly. Prefer to call? <a href="tel:+922134386970" style="color:var(--accent)">+92 21 3438 6970</a>.</p>
+  </div></section>
+  <section style="padding-top:40px"><div class="wrap q-layout">
+    <div class="card" id="survey">
+      <div id="form-wrap">
+        <h2 style="font-size:26px">Your details</h2>
+        <form id="quote-form" novalidate>
+          <div class="form-2">
+            <div class="field"><label for="name">Name *</label><input id="name" name="name" autocomplete="name" required><span class="err"></span></div>
+            <div class="field"><label for="phone">Phone / WhatsApp *</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="03XX XXXXXXX" required><span class="err"></span></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"><span class="err"></span></div>
+            <div class="field"><label for="city">City *</label><input id="city" name="city" autocomplete="address-level2" required><span class="err"></span></div>
+            <div class="field"><label for="property">Property type</label><select id="property" name="property">
+              <option>House</option><option>Shop / retail</option><option>Office / bank</option><option>Factory / warehouse</option><option>School / hospital</option><option>Hotel / restaurant</option><option>I am a dealer / installer</option><option>Other</option></select></div>
+            <div class="field"><label for="cameras">Roughly how many cameras?</label><select id="cameras" name="cameras">
+              <option>Not sure</option><option>1–4</option><option>5–8</option><option>9–16</option><option>17+</option></select></div>
+          </div>
+          <div class="field"><label for="service">What do you need?</label><select id="service" name="service">
+            <option>Free site survey + installation</option><option>Pricing for equipment only</option><option>Bulk / dealer pricing</option><option>Repair or upgrade an existing system</option><option>Maintenance (AMC) plan</option></select></div>
+          <div class="field"><label for="message">Anything else?</label><textarea id="message" name="message" rows="4" placeholder="e.g. two gates and a roof, area: Gulshan-e-Iqbal"></textarea></div>
+          <button class="btn btn-wa" type="submit" style="width:100%"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2z"/></svg> Send on WhatsApp</button>
+          <p class="muted" style="font-size:13px;margin:12px 0 0">No WhatsApp? <a id="mail-alt" href="#" style="color:var(--accent)">Send by email instead</a>. We only use your details to reply.</p>
+        </form>
+      </div>
+    </div>
+
+    <div style="display:grid;gap:20px">
+      <div class="card">
+        <h2 style="font-size:22px">Your enquiry list</h2>
+        <div id="basket"><p class="muted">Loading…</p></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px">Prefer to talk?</h3>
+        <ul class="contact-list" id="contact-list"></ul>
+      </div>
+    </div>
+  </div></section>
+</main>
+<footer id="site-footer"></footer>
+<script src="/js/data.js"></script>
+<script src="/js/main.js"></script>
+<script>
+const basketEl = document.getElementById('basket');
+function renderList() {
+  const items = List.read();
+  if (!items.length) {
+    basketEl.innerHTML = '<p class="muted" style="margin:0">Empty, which is fine: many customers start with a survey. <a href="/shop" style="color:var(--accent)">Browse iCatch models</a></p>';
+    return;
+  }
+  basketEl.innerHTML = items.map(i => { const p = findProduct(i.id); return `
+    <div class="line">
+      <div class="thumb"><img src="/img/${esc(p.img)}" alt=""></div>
+      <div><h4>${esc(p.name)}</h4><div class="sub">${esc(modelOf(p))}</div></div>
+      <div class="line-ctl"><input type="number" min="1" max="999" value="${i.qty}" data-qty="${esc(p.id)}" aria-label="Quantity of ${esc(p.name)}"><button data-remove="${esc(p.id)}">Remove</button></div>
+    </div>`; }).join('') +
+    '<p class="muted" style="font-size:13px;margin:12px 0 0">These items are included in your message automatically.</p>';
+}
+renderList();
+basketEl.addEventListener('change', e => { const id = e.target.dataset.qty; if (id) { List.set(id, +e.target.value); renderList(); } });
+basketEl.addEventListener('click', e => { const id = e.target.dataset.remove; if (id) { List.remove(id); renderList(); } });
+
+document.getElementById('contact-list').innerHTML = `
+  <li>Call: <a href="tel:${SITE.phoneHref}">${SITE.phone}</a></li>
+  <li>WhatsApp: <a href="https://wa.me/${SITE.whatsapp}" target="_blank" rel="noopener">Message us</a></li>
+  <li>Email: <a href="mailto:${SITE.email}" style="word-break:break-all">${SITE.email}</a></li>
+  <li class="muted">${SITE.address}</li>
+  <li class="muted">${SITE.hours}</li>`;
+
+const form = document.getElementById('quote-form');
+function validate() {
+  form.querySelectorAll('.field').forEach(f => { f.classList.remove('invalid'); const er = f.querySelector('.err'); if (er) er.textContent = ''; });
+  const v = Object.fromEntries(new FormData(form));
+  for (const k in v) v[k] = String(v[k]).trim();
+  const errors = {};
+  if (v.name.length < 2) errors.name = 'Please enter your name.';
+  if (!/^[+\d][\d\s-]{6,18}$/.test(v.phone)) errors.phone = 'Please enter a valid phone number.';
+  if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) errors.email = 'That email address doesn\'t look right.';
+  if (!v.city) errors.city = 'Which city or area is the property in?';
+  for (const [k, msg] of Object.entries(errors)) {
+    const f = form.querySelector(`[name=${k}]`).closest('.field');
+    f.classList.add('invalid'); f.querySelector('.err').textContent = msg;
+  }
+  if (Object.keys(errors).length) { form.querySelector('.invalid input').focus(); return null; }
+  return v;
+}
+function message(v) {
+  const lines = ['Hi Surveillance Systems, I\'d like a quote for iCatch CCTV.', '', `Name: ${v.name}`, `Phone: ${v.phone}`];
+  if (v.email) lines.push(`Email: ${v.email}`);
+  lines.push(`City / area: ${v.city}`, `Property: ${v.property}`, `Cameras: ${v.cameras}`, `Need: ${v.service}`);
+  const items = List.read();
+  if (items.length) {
+    lines.push('', 'Products:');
+    items.forEach(i => { const p = findProduct(i.id); lines.push(`• ${p.name} (${modelOf(p)}) × ${i.qty}`); });
+  }
+  if (v.message) lines.push('', `Notes: ${v.message}`);
+  return lines.join('\n');
+}
+function done(via) {
+  document.getElementById('form-wrap').innerHTML = `<div class="success"><span class="eyebrow">Almost done</span><h2 style="margin-top:12px">Press send in ${via}</h2><p class="muted">We've prepared your message. Once you send it, our team will reply with pricing or a survey time. Didn't open? Call <a href="tel:${SITE.phoneHref}" style="color:var(--accent)">${SITE.phone}</a>.</p><a href="/" class="btn btn-ghost">Back to home</a></div>`;
+}
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const v = validate(); if (!v) return;
+  window.open(waLink(message(v)), '_blank', 'noopener');
+  done('WhatsApp');
+});
+document.getElementById('mail-alt').addEventListener('click', e => {
+  e.preventDefault();
+  const v = validate(); if (!v) return;
+  location.href = `mailto:${SITE.email}?subject=${encodeURIComponent('iCatch CCTV quote request: ' + v.name)}&body=${encodeURIComponent(message(v))}`;
+  done('your email app');
+});
+</script>
+</body>
+</html>

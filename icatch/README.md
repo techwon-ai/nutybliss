@@ -1,14 +1,11 @@
-# iCatch — CCTV & surveillance website
+# iCatch range — Surveillance Systems
 
-Node/Express site: products catalogue, quote basket, quote / site-survey form, solutions, installation and FAQ pages.
+Static site for the iCatch CCTV range sold and installed by Surveillance Systems (Karachi). Main all-brands site: https://sscctv.net.
 
-```bash
-npm install
-npm start          # http://localhost:3000
-```
+- Pure static HTML/CSS/JS. No build step, no server. Deploys to Vercel as-is (`vercel.json` enables clean URLs).
+- **Product data:** `js/data.js` (models, specs, FAQ). Models and photos come from sscctv.net.
+- **Contact details:** the `SITE` object in `js/main.js`.
+- **Leads:** the quote form opens WhatsApp (923000422824) with the request pre-filled, or email as a fallback. Nothing is stored on a server, so nothing can be lost.
+- **No prices on purpose:** every "Get price" button opens WhatsApp.
 
-## Before launch
-- Edit contact details in `public/js/main.js` (`SITE` object). They are placeholders.
-- Replace the catalogue, prices and specs in `data/products.js` and the warranty terms in `data/faq.js`. They are placeholders too.
-- Quote requests and newsletter emails are kept **in memory only** (`routes/api.js`) and are lost on restart. Wire `/api/quote` to email, WhatsApp or a database.
-- Set the `SESSION_SECRET` env var in production.
+Local preview: run any static server from this folder that supports clean URLs, e.g. `npx serve .`

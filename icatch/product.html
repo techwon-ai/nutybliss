@@ -5,16 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0d12">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc21a'/%3E%3Cpath d='M5 16s4-7 11-7 11 7 11 7-4 7-11 7S5 16 5 16z' fill='%230a0d12'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffc21a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="/css/style.css">
-<title>Product — iCatch</title>
+<title>iCatch product | Surveillance Systems</title>
 <meta name="description" content="iCatch surveillance product details and specifications.">
 <style>
 .pd { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
-.pd-media { position: relative; aspect-ratio: 1; border-radius: 20px; border: 1px solid var(--line); display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #1c2430, var(--panel-2) 70%); color: #c9d2dc; }
-.pd-media svg { width: 70%; }
+.pd-media { position: relative; aspect-ratio: 1; border-radius: 20px; border: 1px solid var(--line); display: grid; place-items: center; background: #fff; overflow: hidden; }
+.pd-media img { width: 100%; height: 100%; object-fit: contain; padding: 32px; }
 .pd h1 { font-size: clamp(34px, 4.5vw, 52px); margin-top: 12px; }
 .pd .lead { color: var(--muted); font-size: 18px; }
-.pd .price { font-size: 30px; margin: 20px 0; }
+.pd .buy { margin: 24px 0 0; }
 .buy { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .qty { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .qty button { background: none; border: 0; width: 42px; cursor: pointer; font-size: 18px; }
@@ -39,39 +41,37 @@
   </div></section>
 </main>
 <footer id="site-footer"></footer>
+<script src="/js/data.js"></script>
 <script src="/js/main.js"></script>
 <script>
-const id = new URLSearchParams(location.search).get('id');
-api('/products/' + encodeURIComponent(id || '')).then(r => {
-  const el = document.getElementById('pd');
-  if (!r.success) { el.innerHTML = '<h1>Product not found</h1><p class="muted">It may have been discontinued. <a href="/shop" style="color:var(--accent)">Browse current products</a>.</p>'; return; }
-  const p = r.data;
-  document.title = p.name + ' — iCatch';
+const p = findProduct(new URLSearchParams(location.search).get('id'));
+const el = document.getElementById('pd');
+if (!p) {
+  el.innerHTML = '<h1>Product not found</h1><p class="muted">It may have been discontinued. <a href="/shop" style="color:var(--accent)">Browse current products</a>.</p>';
+} else {
+  document.title = `iCatch ${p.name}${p.specs.Model ? ' ' + p.specs.Model : ''} | Surveillance Systems`;
   el.innerHTML = `
     <div class="pd">
-      <div class="pd-media">${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}${ART[p.type] || ART.bullet}</div>
+      <div class="pd-media">${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}<img src="/img/${esc(p.img)}" alt="iCatch ${esc(p.name)}"></div>
       <div>
-        <span class="eyebrow">${esc(p.tagline)}</span>
+        <span class="eyebrow">iCatch · ${esc(p.specs.Model || 'H.265 range')}</span>
         <h1>${esc(p.name)}</h1>
         <p class="lead">${esc(p.description)}</p>
-        <div class="price">${fmt(p.price)}${p.original ? `<s>${fmt(p.original)}</s>` : ''}</div>
         <div class="buy">
-          <div class="qty"><button type="button" data-step="-1" aria-label="Decrease">−</button><input id="qty" type="number" min="1" max="99" value="1" aria-label="Quantity"><button type="button" data-step="1" aria-label="Increase">+</button></div>
-          <button class="btn btn-primary" id="add">Add to quote</button>
-          <a href="/quote#survey" class="btn btn-ghost">Ask about installation</a>
+          <a class="btn btn-wa" href="${waLink(`Hi, please share the price and availability for iCatch ${p.name} (${modelOf(p)}).`)}" target="_blank" rel="noopener">${ICON.wa} Get price on WhatsApp</a>
+          <div class="qty"><button type="button" data-step="-1" aria-label="Decrease">−</button><input id="qty" type="number" min="1" max="999" value="1" aria-label="Quantity"><button type="button" data-step="1" aria-label="Increase">+</button></div>
+          <button class="btn btn-ghost" id="add">Add to enquiry</button>
         </div>
         <table class="specs"><tbody>${Object.entries(p.specs).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
-        <p class="note">Prices include equipment only. Installation, cabling and mounting are quoted after a free site survey.</p>
+        <p class="note">Need installation too? <a href="/quote" style="color:var(--accent)">Book a free site survey</a>. Buying in bulk? Mention your quantity on WhatsApp for dealer rates.</p>
       </div>
     </div>`;
   const qty = document.getElementById('qty');
-  el.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { qty.value = Math.max(1, Math.min(99, (+qty.value || 1) + +b.dataset.step)); });
-  document.getElementById('add').onclick = () => addToBasket(p.id, +qty.value || 1);
-  if (r.related.length) {
-    document.getElementById('related').innerHTML = r.related.map(productCard).join('');
-    document.getElementById('related-wrap').hidden = false;
-  }
-});
+  el.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { qty.value = Math.max(1, Math.min(999, (+qty.value || 1) + +b.dataset.step)); });
+  document.getElementById('add').onclick = () => { List.add(p.id, +qty.value || 1); toast('Added to your enquiry'); };
+  const related = PRODUCTS.filter(x => x.category === p.category && x.id !== p.id).slice(0, 3);
+  if (related.length) { document.getElementById('related').innerHTML = related.map(productCard).join(''); document.getElementById('related-wrap').hidden = false; }
+}
 </script>
 </body>
 </html>
