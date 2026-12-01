@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iCatch — CCTV & Surveillance Systems</title>
+<meta name="description" content="iCatch supplies and installs CCTV and surveillance systems for homes, shops, factories and construction sites. Free site survey, phone app, 24/7 recording.">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc21a'/%3E%3Cpath d='M5 16s4-7 11-7 11 7 11 7-4 7-11 7S5 16 5 16z' fill='%230a0d12'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffc21a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+.hero { padding: 72px 0 96px; position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px; opacity: .35;
+  mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 70%);
+}
+.hero-inner { position: relative; display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; }
+.hero h1 { font-size: clamp(40px, 6vw, 72px); margin: 18px 0 20px; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero-lead { font-size: 19px; color: var(--muted); max-width: 520px; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 30px 0 36px; }
+.hero-points { display: flex; gap: 22px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.hero-points span::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+
+/* live wall */
+.wall { background: #05070a; border: 1px solid var(--line); border-radius: 18px; padding: 10px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
+.wall-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.wall-bar .live { color: var(--rec); display: flex; align-items: center; gap: 6px; }
+.feeds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.feed { position: relative; aspect-ratio: 16/10; border-radius: 8px; overflow: hidden; background: #0f141a; }
+.feed svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.feed::after { /* scanlines + grain */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+}
+.feed-label { position: absolute; left: 8px; top: 6px; font-family: var(--mono); font-size: 10px; color: #dfe6ee; text-shadow: 0 1px 2px #000; z-index: 2; }
+.feed-time { position: absolute; right: 8px; bottom: 6px; font-family: var(--mono); font-size: 10px; color: #dfe6ee; z-index: 2; }
+.detect {
+  position: absolute; border: 1.5px solid var(--accent); z-index: 2;
+  animation: track 7s ease-in-out infinite;
+}
+.detect span { position: absolute; top: -16px; left: -1.5px; background: var(--accent); color: var(--accent-ink); font: 600 9px var(--mono); padding: 1px 4px; white-space: nowrap; }
+.detect.veh { border-color: var(--ok); }
+.detect.veh span { background: var(--ok); }
+@keyframes track { 0%,100% { transform: translateX(0); } 50% { transform: translateX(46px); } }
+.feed.night svg.scene { filter: grayscale(1) brightness(1.15) contrast(1.1); }
+
+@media (max-width: 980px) { .hero-inner { grid-template-columns: 1fr; } }
+
+/* strip */
+.strip { border-block: 1px solid var(--line); padding: 26px 0; }
+.strip-inner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.strip-item { display: flex; gap: 12px; align-items: center; font-weight: 500; }
+.strip-item .icon-box { margin: 0; flex: none; }
+@media (max-width: 860px) { .strip-inner { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .strip-inner { grid-template-columns: 1fr; } }
+
+.feature h3 { font-size: 20px; }
+.feature p { color: var(--muted); margin: 0; }
+
+.sol-card { display: flex; flex-direction: column; gap: 10px; transition: border-color .2s; }
+.sol-card:hover { border-color: var(--accent); }
+.sol-card h3 { font-size: 22px; margin: 0; }
+.sol-card p { color: var(--muted); margin: 0; flex: 1; }
+.sol-card .more { color: var(--accent); font-weight: 600; font-size: 15px; }
+
+.steps { counter-reset: step; }
+.step { position: relative; padding-top: 56px; }
+.step::before {
+  counter-increment: step; content: "0" counter(step);
+  position: absolute; top: 0; left: 0; font: 600 14px var(--mono); color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 8px; padding: 6px 10px;
+}
+.step h3 { font-size: 20px; }
+.step p { color: var(--muted); margin: 0; }
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="eyebrow"><span class="rec-dot"></span> Surveillance systems · supplied &amp; installed</span>
+      <h1>See everything.<br><em>Catch</em> what matters.</h1>
+      <p class="hero-lead">Sharp day-and-night cameras, recorders that keep going through load-shedding, and an app that tells you when someone's at the gate — planned around your property and installed by our own technicians.</p>
+      <div class="hero-cta">
+        <a href="/quote#survey" class="btn btn-primary">Book a free site survey</a>
+        <a href="/shop" class="btn btn-ghost">Browse cameras &amp; kits</a>
+      </div>
+      <div class="hero-points"><span>Free survey &amp; quote</span><span>2-year warranty</span><span>Live view on your phone</span></div>
+    </div>
+
+    <div class="wall" aria-label="Example camera monitoring screen">
+      <div class="wall-bar"><span class="live"><span class="rec-dot"></span> LIVE · 4 CH</span><span id="wall-clock">--:--:--</span></div>
+      <div class="feeds">
+        <div class="feed">
+          <svg class="scene" viewBox="0 0 160 100" preserveAspectRatio="none"><rect width="160" height="100" fill="#1b232d"/><rect y="62" width="160" height="38" fill="#262f3a"/><path d="M10 62V22h50v40M70 62V30h80v32" fill="#151b22"/><path d="M20 62V40h14v22M90 62V44h24v18" fill="#0b0f14"/><path d="M0 80h160" stroke="#3b4757" stroke-dasharray="8 6"/></svg>
+          <span class="feed-label">CH1 · MAIN GATE</span>
+          <div class="detect" style="left:22%;top:38%;width:13%;height:42%"><span>PERSON 94%</span></div>
+          <span class="feed-time" data-clock></span>
+        </div>
+        <div class="feed night">
+          <svg class="scene" viewBox="0 0 160 100" preserveAspectRatio="none"><rect width="160" height="100" fill="#22303a"/><path d="M0 100 60 40h40l60 60z" fill="#33424e"/><path d="M78 44v56" stroke="#55656f" stroke-dasharray="6 6"/><rect x="20" y="18" width="4" height="40" fill="#11171d"/><rect x="136" y="18" width="4" height="40" fill="#11171d"/></svg>
+          <span class="feed-label">CH2 · DRIVEWAY · IR</span>
+          <div class="detect veh" style="left:34%;top:52%;width:28%;height:30%;animation-duration:9s"><span>VEHICLE 97%</span></div>
+          <span class="feed-time" data-clock></span>
+        </div>
+        <div class="feed">
+          <svg class="scene" viewBox="0 0 160 100" preserveAspectRatio="none"><rect width="160" height="100" fill="#1f2630"/><rect x="0" y="58" width="160" height="42" fill="#2a2f36"/><rect x="14" y="14" width="40" height="44" fill="#141a20"/><rect x="60" y="14" width="40" height="44" fill="#141a20"/><rect x="106" y="14" width="40" height="44" fill="#141a20"/><path d="M14 30h40M14 44h40M60 30h40M60 44h40M106 30h40M106 44h40" stroke="#38424f"/><rect x="40" y="66" width="80" height="14" fill="#151a20"/></svg>
+          <span class="feed-label">CH3 · SHOP FLOOR</span>
+          <div class="detect" style="left:58%;top:30%;width:11%;height:44%;animation-duration:11s;animation-direction:reverse"><span>PERSON 91%</span></div>
+          <span class="feed-time" data-clock></span>
+        </div>
+        <div class="feed">
+          <svg class="scene" viewBox="0 0 160 100" preserveAspectRatio="none"><rect width="160" height="100" fill="#26303a"/><rect y="70" width="160" height="30" fill="#3a3a33"/><path d="M30 70V10h4v60M34 12h100M34 12l-10 8M120 12v20" stroke="#4b5866" stroke-width="2" fill="none"/><rect x="114" y="32" width="12" height="8" fill="#ffc21a" opacity=".7"/><path d="M70 70V44h50v26" fill="#1b2128"/><path d="M70 52h50M70 60h50M86 44v26M102 44v26" stroke="#38424f"/></svg>
+          <span class="feed-label">CH4 · SITE YARD</span>
+          <span class="feed-time" data-clock></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap strip-inner">
+    <div class="strip-item"><span class="icon-box" data-icon="moon"></span>Colour &amp; IR night vision</div>
+    <div class="strip-item"><span class="icon-box" data-icon="phone"></span>Live view &amp; alerts on your phone</div>
+    <div class="strip-item"><span class="icon-box" data-icon="bolt"></span>UPS-backed for load-shedding</div>
+    <div class="strip-item"><span class="icon-box" data-icon="tool"></span>Installed by our own team</div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Why iCatch</span>
+      <h2>Cameras are the easy part. Getting them right isn't.</h2>
+      <p>Most systems fail in the same ways: blind spots, blurry night footage, no recording during power cuts, an app nobody can log into. We design those failures out before we drill a single hole.</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card feature"><span class="icon-box" data-icon="eye"></span><h3>Coverage, not just cameras</h3><p>We map every entrance, counter and blind corner, then place cameras so faces and number plates are readable — not just "someone was there".</p></div>
+      <div class="card feature"><span class="icon-box" data-icon="search"></span><h3>Find it in seconds</h3><p>AI recorders tag people and vehicles, so you jump straight to the moment that matters instead of scrubbing through hours of footage.</p></div>
+      <div class="card feature"><span class="icon-box" data-icon="shield"></span><h3>Keeps recording</h3><p>PoE cabling, surveillance-grade drives and UPS backup mean the system is still watching when the lights go out — which is exactly when it counts.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Solutions</span>
+      <h2>Built around the property you're protecting</h2>
+    </div>
+    <div class="grid grid-4">
+      <a href="/solutions#home" class="card sol-card"><span class="icon-box" data-icon="home"></span><h3>Homes</h3><p>Gate, doors, driveway and roof — with alerts when someone's at the door.</p><span class="more">Home systems →</span></a>
+      <a href="/solutions#retail" class="card sol-card"><span class="icon-box" data-icon="shop"></span><h3>Shops &amp; offices</h3><p>Counters, cash and stock covered, with staff access you control.</p><span class="more">Business systems →</span></a>
+      <a href="/solutions#industrial" class="card sol-card"><span class="icon-box" data-icon="factory"></span><h3>Factories &amp; warehouses</h3><p>Perimeters, loading bays and yards — 16 to 64+ channels.</p><span class="more">Industrial systems →</span></a>
+      <a href="/solutions#construction" class="card sol-card"><span class="icon-box" data-icon="crane"></span><h3>Construction sites</h3><p>Relocatable cameras that move with the build, on 4G where there's no internet yet.</p><span class="more">Site systems →</span></a>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head" style="display:flex;justify-content:space-between;align-items:end;max-width:none;gap:20px;flex-wrap:wrap">
+      <div style="max-width:560px"><span class="eyebrow">Popular</span><h2 style="margin-bottom:0">Cameras &amp; kits people actually buy</h2></div>
+      <a href="/shop" class="btn btn-ghost">See all products</a>
+    </div>
+    <div class="grid grid-3" id="featured">
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">How it works</span><h2>From first call to first recording</h2></div>
+    <div class="grid grid-4 steps">
+      <div class="step"><h3>Free site survey</h3><p>A technician walks your property, marks every camera position and checks power and internet.</p></div>
+      <div class="step"><h3>Fixed-price quote</h3><p>One itemised quote — equipment, cabling, labour. No surprise extras on install day.</p></div>
+      <div class="step"><h3>Clean installation</h3><p>Concealed cabling, weatherproofed joints, labelled recorder. Most homes are done in a day.</p></div>
+      <div class="step"><h3>Handover &amp; support</h3><p>We set up the app on your phone, show you playback, and stay on call after.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-band">
+      <div><h2>Not sure what you need?</h2><p>Tell us about the property. We'll come and look, then quote — free, no obligation.</p></div>
+      <a href="/quote#survey" class="btn">Book a site survey</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="/js/main.js"></script>
+<script>
+function tick() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const t = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  document.getElementById('wall-clock').textContent = `${day} ${t}`;
+  document.querySelectorAll('[data-clock]').forEach(el => el.textContent = t);
+}
+tick(); setInterval(tick, 1000);
+
+api('/products').then(r => {
+  const pick = ['ic-kit-biz', 'ic-t8', 'ic-kit-home'];
+  const items = (r.data || []).filter(p => pick.includes(p.id)).sort((a, b) => pick.indexOf(a.id) - pick.indexOf(b.id));
+  document.getElementById('featured').innerHTML = items.map(productCard).join('');
+});
+</script>
+</body>
+</html>
