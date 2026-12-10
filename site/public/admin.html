@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>NUTYBLISS — Admin Orders</title>
+<link rel="stylesheet" href="/css/style.css" />
+<style>
+  body { background: var(--bg-2); }
+  .admin-wrap { max-width: 1200px; margin: 0 auto; padding: 32px 20px 80px; }
+  .admin-head { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:24px; }
+  .admin-title { font-family:'Bagel Fat One',cursive; font-size:32px; color:var(--purple); }
+  .admin-sub { font-family:'Fredoka',sans-serif; font-size:13px; font-weight:600; color:var(--ink-soft); }
+  .login-card { max-width:400px; margin:80px auto; background:var(--paper); border:2.5px solid var(--ink); border-radius:20px; padding:32px; box-shadow:6px 6px 0 var(--ink); }
+  .login-card h2 { font-family:'Bagel Fat One',cursive; color:var(--purple); font-size:24px; margin-bottom:16px; }
+  .admin-input { width:100%; padding:12px 14px; border:2px solid var(--ink); border-radius:10px; font-family:'Fredoka',sans-serif; font-size:15px; margin-bottom:14px; }
+  .admin-btn { width:100%; padding:12px; background:var(--purple); color:#fff; border:2.5px solid var(--ink); border-radius:10px; font-family:'Fredoka',sans-serif; font-weight:700; font-size:15px; cursor:pointer; box-shadow:3px 3px 0 var(--ink); }
+  .admin-btn:hover { background:var(--orange); }
+  .stat-row { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:24px; }
+  .stat { background:var(--paper); border:2.5px solid var(--ink); border-radius:14px; padding:14px 20px; box-shadow:3px 3px 0 var(--ink); }
+  .stat-num { font-family:'Bagel Fat One',cursive; font-size:26px; color:var(--purple); }
+  .stat-lbl { font-family:'Fredoka',sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft); }
+  .orders-table-wrap { overflow-x:auto; background:var(--paper); border:2.5px solid var(--ink); border-radius:16px; box-shadow:4px 4px 0 var(--ink); }
+  table { width:100%; border-collapse:collapse; font-family:'Fredoka',sans-serif; font-size:13px; min-width:900px; }
+  th { background:var(--purple); color:#fff; text-align:left; padding:12px 14px; font-size:11px; text-transform:uppercase; letter-spacing:0.5px; position:sticky; top:0; }
+  td { padding:12px 14px; border-bottom:1.5px solid rgba(42,22,8,0.1); vertical-align:top; }
+  tr:hover td { background:rgba(245,126,42,0.06); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:10px; font-weight:700; text-transform:uppercase; border:1.5px solid var(--ink); }
+  .b-confirmed { background:var(--leaf); color:#fff; }
+  .b-pending { background:var(--honey); color:var(--ink); }
+  .b-cod { background:var(--bg-2); color:var(--ink); }
+  .b-safepay { background:var(--purple); color:#fff; }
+  .muted { color:var(--ink-soft); font-size:12px; }
+  .err { color:var(--tomato); font-weight:600; font-size:13px; margin-top:8px; }
+</style>
+</head>
+<body>
+<div id="login" class="login-card">
+  <h2>🥜 Admin Login</h2>
+  <input type="password" id="pass" class="admin-input" placeholder="Admin password" />
+  <button class="admin-btn" onclick="login()">View Orders →</button>
+  <div id="login-err" class="err" style="display:none;"></div>
+</div>
+
+<div id="panel" class="admin-wrap" style="display:none;">
+  <div class="admin-head">
+    <div>
+      <div class="admin-title">Orders</div>
+      <div class="admin-sub" id="storage-note"></div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="admin-btn" style="width:auto;padding:10px 16px;" onclick="load()">↻ Refresh</button>
+      <button class="admin-btn" style="width:auto;padding:10px 16px;background:var(--tomato);" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-lbl">Total Orders</div></div>
+    <div class="stat"><div class="stat-num" id="s-revenue">Rs. 0</div><div class="stat-lbl">Revenue</div></div>
+    <div class="stat"><div class="stat-num" id="s-pending">0</div><div class="stat-lbl">Pending</div></div>
+  </div>
+  <div class="orders-table-wrap">
+    <table>
+      <thead><tr>
+        <th>Order ID</th><th>Date</th><th>Customer</th><th>Contact</th><th>Address</th><th>Items</th><th>Total</th><th>Pay</th><th>Status</th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="9" class="muted" style="padding:24px;">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function key() { return sessionStorage.getItem('nb_admin') || ''; }
+function fmt(n) { return 'Rs. ' + Number(n||0).toLocaleString('en-PK'); }
+
+async function login() {
+  const p = document.getElementById('pass').value.trim();
+  if (!p) return;
+  sessionStorage.setItem('nb_admin', p);
+  const ok = await load(true);
+  if (ok) {
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+  } else {
+    sessionStorage.removeItem('nb_admin');
+    const e = document.getElementById('login-err'); e.textContent = 'Wrong password.'; e.style.display = 'block';
+  }
+}
+function logout() { sessionStorage.removeItem('nb_admin'); location.reload(); }
+
+async function load(silent) {
+  try {
+    const res = await fetch('/api/admin/orders', { headers: { 'x-admin-key': key() } });
+    if (res.status === 401) return false;
+    const { data, storage } = await res.json();
+    document.getElementById('storage-note').textContent =
+      storage === 'supabase' ? 'Live from Supabase' : '⚠ Supabase not connected — no orders stored yet';
+    const rows = document.getElementById('rows');
+    if (!data || !data.length) {
+      rows.innerHTML = '<tr><td colspan="9" class="muted" style="padding:24px;">No orders yet.</td></tr>';
+    } else {
+      let revenue = 0, pending = 0;
+      rows.innerHTML = data.map(o => {
+        revenue += Number(o.total||0);
+        if ((o.status||'') !== 'confirmed') pending++;
+        const items = (o.items||[]).map(i => `${i.qty}× ${i.name} ${i.size||''}`).join('<br>');
+        const d = o.created_at ? new Date(o.created_at).toLocaleString('en-PK') : '';
+        return `<tr>
+          <td><strong>${o.order_id||''}</strong></td>
+          <td class="muted">${d}</td>
+          <td>${o.name||''}</td>
+          <td class="muted">${o.phone||''}<br>${o.email||''}</td>
+          <td class="muted">${[o.address,o.city,o.state,o.pincode].filter(Boolean).join(', ')}</td>
+          <td class="muted">${items}</td>
+          <td><strong>${fmt(o.total)}</strong></td>
+          <td><span class="badge b-${o.method||'cod'}">${o.method||'cod'}</span></td>
+          <td><span class="badge b-${(o.status==='confirmed')?'confirmed':'pending'}">${o.status||'pending'}</span></td>
+        </tr>`;
+      }).join('');
+      document.getElementById('s-total').textContent = data.length;
+      document.getElementById('s-revenue').textContent = fmt(revenue);
+      document.getElementById('s-pending').textContent = pending;
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+// auto-login if key present
+if (key()) {
+  load(true).then(ok => {
+    if (ok) { document.getElementById('login').style.display='none'; document.getElementById('panel').style.display='block'; }
+  });
+}
+document.getElementById('pass').addEventListener('keydown', e => { if (e.key==='Enter') login(); });
+</script>
+</body>
+</html>
