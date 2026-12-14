@@ -265,3 +265,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const faqList = document.querySelector('.faq-list');
   if (faqList) initFaqAccordion(faqList);
 });
+
+// ── PWA service worker ──────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
