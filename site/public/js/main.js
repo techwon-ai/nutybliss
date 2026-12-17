@@ -266,9 +266,41 @@ document.addEventListener('DOMContentLoaded', () => {
   if (faqList) initFaqAccordion(faqList);
 });
 
-// ── PWA service worker ──────────────────────────────────────────────────────────
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/sw.js').catch(function () {});
-  });
-}
+/* ---- NUTYBLISS PWA (installable mobile app) ---- */
+(function(){
+  try{
+    if(!document.querySelector('link[rel="manifest"]')){var l=document.createElement('link');l.rel='manifest';l.href='/manifest.webmanifest';document.head.appendChild(l);}
+    var t=document.createElement('meta');t.name='theme-color';t.content='#5b2a8a';document.head.appendChild(t);
+    var a=document.createElement('link');a.rel='apple-touch-icon';a.href='/images/logo.png';document.head.appendChild(a);
+  }catch(e){}
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
+})();
+
+/* ---- NUTYBLISS live theme + SEO (set from the admin Theme Editor / SEO) ---- */
+(function(){
+  function applyTheme(t){
+    if(!t)return;
+    try{
+      var r=document.documentElement.style;
+      if(t.purple)r.setProperty('--purple',t.purple);
+      if(t.orange)r.setProperty('--orange',t.orange);
+      var pb=document.querySelector('.promo-bar');
+      if(pb){
+        if(t.announcementOn===false){pb.style.display='none';}
+        else if(t.promoText){pb.textContent=t.promoText;}
+      }
+    }catch(e){}
+  }
+  function applySeo(s){
+    if(!s)return;
+    try{
+      if(s.title)document.title=s.title;
+      if(s.description){var m=document.querySelector('meta[name="description"]');if(m)m.setAttribute('content',s.description);}
+    }catch(e){}
+  }
+  function run(){
+    fetch('/api/theme').then(function(r){return r.json();}).then(function(j){applyTheme(j&&j.data);}).catch(function(){});
+    fetch('/api/seo').then(function(r){return r.json();}).then(function(j){applySeo(j&&j.data);}).catch(function(){});
+  }
+  if(document.readyState!=='loading'){setTimeout(run,0);}else{document.addEventListener('DOMContentLoaded',function(){setTimeout(run,0);});}
+})();
