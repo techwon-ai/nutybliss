@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
-<link rel="apple-touch-icon" href="/images/logo.png" />
+<link rel="apple-touch-icon" href="/images/icon-192.png" />
 <style>
 :root{--primary:#5b2a8a;--primary-dark:#45206b;--sidebar:#241036;--sidebar-hover:#331a4d;--bg:#f4f6f9;--white:#fff;--border:#e5e7eb;--green:#16a34a;--blue:#2563eb;--orange:#d97706;--green-bg:#dcfce7;--blue-bg:#dbeafe;--orange-bg:#fef3c7;--purple-bg:#ede9fe;--text:#111827;--muted:#6b7280;--danger:#dc2626}
 *,*::before,*::after{box-sizing:border-box}*{margin:0;padding:0}
@@ -173,7 +173,7 @@ V.discounts=()=>panel('Discounts',D.discounts.length,table(['Code','Type','Value
 
 V.couriers=()=>panel('Couriers',D.couriers.length,table(['Courier','Delivery fee','Active',''],D.couriers.map((c,i)=>`<tr><td><strong>${esc(c.name)}</strong></td><td>${rs(c.fee)}</td><td>${c.active!==false?'<span class="pill pill--ok">Active</span>':'<span class="pill pill--mut">Off</span>'}</td><td><div class="rowacts"><button class="btn btn--ghost btn--sm" data-edit-cour="${i}">Edit</button><button class="btn btn--bad btn--sm" data-del-cour="${i}">Delete</button></div></td></tr>`).join(''),4),'<button class="btn btn--sm" data-add-cour>+ Add courier</button>');
 
-V.messages=()=>panel('Messages',D.messages.length,table(['From','Subject','Message','Date',''],D.messages.map(m=>`<tr><td><strong>${esc(m.name)}</strong><div class="mut">${esc(m.email)}</div></td><td>${esc(m.subject)||'—'}</td><td class="mut">${esc(m.message)}</td><td class="mut">${m.date?new Date(m.date).toLocaleDateString('en-PK'):''}</td><td><div class="rowacts"><button class="btn btn--bad btn--sm" data-del-msg="${esc(m.id)}">Delete</button></div></td></tr>`).join(''),5));
+V.messages=()=>panel('Messages',D.messages.length,table(['From','Contact','City','Subject','Message','Date',''],D.messages.map(m=>`<tr><td><strong>${esc(m.name)}</strong><div class="mut">${esc(m.email)}</div></td><td class="mut">${esc(m.phone)||'—'}</td><td>${esc(m.city)||'—'}</td><td>${esc(m.subject)||'—'}</td><td class="mut">${esc(m.message)}</td><td class="mut">${m.date?new Date(m.date).toLocaleDateString('en-PK'):''}</td><td><div class="rowacts"><button class="btn btn--bad btn--sm" data-del-msg="${esc(m.id)}">Delete</button></div></td></tr>`).join(''),7));
 
 V.subscribers=()=>panel('Subscribers',D.subscribers.length,table(['Email','Joined',''],D.subscribers.map(s=>`<tr><td>${esc(s.email)}</td><td class="mut">${s.date?new Date(s.date).toLocaleDateString('en-PK'):''}</td><td><div class="rowacts"><button class="btn btn--bad btn--sm" data-del-sub="${esc(s.email)}">Remove</button></div></td></tr>`).join(''),3));
 

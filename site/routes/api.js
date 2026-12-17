@@ -140,11 +140,11 @@ router.post('/newsletter', async (req, res) => {
   res.json({ success: true, message: "You're in! Expect pure peanut joy in your inbox." });
 });
 router.post('/contact', async (req, res) => {
-  const { name, email, subject, message } = req.body;
+  const { name, email, phone, city, subject, message } = req.body;
   if (!name || !email || !message) return res.status(400).json({ success: false, message: 'Name, email and message are required' });
   try {
     const msgs = await catalog.getMessages();
-    msgs.unshift({ id: uuidv4().slice(0, 8), name, email, subject: subject || '', message, date: new Date().toISOString(), read: false });
+    msgs.unshift({ id: uuidv4().slice(0, 8), name, email, phone: phone || '', city: city || '', subject: subject || '', message, date: new Date().toISOString(), read: false });
     await catalog.setMessages(msgs);
   } catch (_) {}
   res.json({ success: true, message: "Got it! We'll get back to you within 24 hours." });

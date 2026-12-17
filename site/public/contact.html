@@ -189,8 +189,18 @@
           <input type="email" class="form-input" id="cf-email" placeholder="priya@email.com" required />
         </div>
       </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Phone / WhatsApp *</label>
+          <input type="tel" class="form-input" id="cf-phone" placeholder="+92 3XX XXXXXXX" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">City *</label>
+          <input type="text" class="form-input" id="cf-city" placeholder="Lahore" required />
+        </div>
+      </div>
       <div class="form-group">
-        <label class="form-label">Message *</label>
+        <label class="form-label">Message / Order details *</label>
         <textarea class="form-input" id="cf-message" placeholder="Tell us everything. The more detail, the faster we can help." required style="min-height:140px;"></textarea>
       </div>
       <div id="contact-err" style="color:var(--tomato);font-size:13px;font-weight:600;margin-bottom:10px;display:none;"></div>
@@ -243,6 +253,8 @@ document.getElementById('contact-form').addEventListener('submit', async e => {
       body: JSON.stringify({
         name:    document.getElementById('cf-name').value,
         email:   document.getElementById('cf-email').value,
+        phone:   document.getElementById('cf-phone').value,
+        city:    document.getElementById('cf-city').value,
         subject: document.getElementById('c-subject').value,
         message: document.getElementById('cf-message').value
       })
