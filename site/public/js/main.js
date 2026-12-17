@@ -304,3 +304,34 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if(document.readyState!=='loading'){setTimeout(run,0);}else{document.addEventListener('DOMContentLoaded',function(){setTimeout(run,0);});}
 })();
+
+/* ---- NUTYBLISS "Install App" button (PWA) ---- */
+(function(){
+  var deferred=null;
+  var standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  if(standalone)return; // already installed
+  function makeBtn(){
+    if(document.getElementById('nb-install'))return document.getElementById('nb-install');
+    var b=document.createElement('button');
+    b.id='nb-install';
+    b.type='button';
+    b.innerHTML='📲 Install App';
+    b.style.cssText='position:fixed;left:18px;bottom:18px;z-index:9998;display:none;align-items:center;gap:7px;background:#5b2a8a;color:#fff;border:2px solid #2a1140;border-radius:999px;padding:11px 18px;font-family:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer';
+    document.body.appendChild(b);
+    return b;
+  }
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();deferred=e;
+    var b=makeBtn();b.style.display='inline-flex';
+    b.onclick=function(){ if(!deferred)return; deferred.prompt(); deferred.userChoice.finally(function(){deferred=null;b.style.display='none';}); };
+  });
+  window.addEventListener('appinstalled',function(){var b=document.getElementById('nb-install');if(b)b.style.display='none';});
+  // iOS Safari has no beforeinstallprompt — show a tap-to-install hint button
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  if(isIOS){
+    document.addEventListener('DOMContentLoaded',function(){
+      var b=makeBtn();b.style.display='inline-flex';
+      b.onclick=function(){ alert('To install NUTYBLISS:\n\n1. Tap the Share button (□↑) at the bottom\n2. Scroll down and tap "Add to Home Screen"\n3. Tap "Add"'); };
+    });
+  }
+})();
