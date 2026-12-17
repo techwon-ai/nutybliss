@@ -7,7 +7,12 @@
 <meta name="robots" content="noindex, nofollow" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
-<link rel="apple-touch-icon" href="/images/icon-192.png" />
+<link rel="manifest" href="/manifest-admin.webmanifest" />
+<meta name="theme-color" content="#5b2a8a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="NUTYBLISS Admin" />
+<link rel="apple-touch-icon" href="/images/icon-admin-192.png" />
 <style>
 :root{--primary:#5b2a8a;--primary-dark:#45206b;--sidebar:#241036;--sidebar-hover:#331a4d;--bg:#f4f6f9;--white:#fff;--border:#e5e7eb;--green:#16a34a;--blue:#2563eb;--orange:#d97706;--green-bg:#dcfce7;--blue-bg:#dbeafe;--orange-bg:#fef3c7;--purple-bg:#ede9fe;--text:#111827;--muted:#6b7280;--danger:#dc2626}
 *,*::before,*::after{box-sizing:border-box}*{margin:0;padding:0}
@@ -273,6 +278,24 @@ $('#signOut').addEventListener('click',()=>{sessionStorage.removeItem('nb_admin'
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('#lPass').value.trim();if(!p)return;$('#loginBtn').disabled=true;$('#loginErr').textContent='';sessionStorage.setItem('nb_admin',p);const ok=await tryAuth();$('#loginBtn').disabled=false;if(ok){$('#login').hidden=true;$('#app').hidden=false;render();}else{sessionStorage.removeItem('nb_admin');$('#loginErr').textContent='Wrong password. Try again.';}});
 (async function(){if(key()&&await tryAuth()){$('#app').hidden=false;render();}else{$('#login').hidden=false;$('#lPass').focus();}})();
+
+/* ---- Admin app (PWA): install button + service worker ---- */
+(function(){
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw-admin.js').catch(function(){});});}
+  var standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  if(standalone)return;
+  var deferred=null;
+  function mk(){ var b=document.getElementById('nb-admin-install'); if(b)return b;
+    b=document.createElement('button'); b.id='nb-admin-install'; b.type='button'; b.textContent='📲 Install Admin App';
+    b.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9999;display:none;background:#5b2a8a;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-family:inherit;font-size:14px;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer';
+    document.body.appendChild(b); return b; }
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; var b=mk(); b.style.display='inline-flex';
+    b.onclick=function(){ if(!deferred)return; deferred.prompt(); deferred.userChoice.finally(function(){deferred=null;b.style.display='none';}); }; });
+  window.addEventListener('appinstalled',function(){var b=document.getElementById('nb-admin-install');if(b)b.style.display='none';});
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  if(isIOS){ document.addEventListener('DOMContentLoaded',function(){ var b=mk(); b.style.display='inline-flex';
+    b.onclick=function(){ alert('To install the Admin app:\n\n1. Tap the Share button (□↑)\n2. Tap "Add to Home Screen"\n3. Tap "Add"'); }; }); }
+})();
 </script>
 </body>
 </html>
