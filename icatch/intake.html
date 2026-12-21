@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<meta name="robots" content="noindex, nofollow">
+<title>Website information form | iCatch</title>
+<meta name="description" content="Information form for the iCatch website.">
+<style>
+.intake { max-width: 920px; margin: 0 auto; }
+.ib { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; margin-bottom: 20px; }
+.ib > h2 { font-size: 22px; display: flex; gap: 12px; align-items: center; }
+.ib > h2 .num { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 15px; flex: none; }
+.ib .hint { color: var(--muted); font-size: 14px; margin: -4px 0 18px; }
+.field small { color: var(--muted); font-size: 13px; }
+.req::after { content: " *"; color: var(--accent); }
+.files { border: 1px dashed #c9cfd6; border-radius: 6px; padding: 14px; background: var(--soft); }
+.files input[type=file] { font-size: 14px; width: 100%; }
+.flist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.flist li { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; }
+.flist li .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flist li .s { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.flist li.ok .s { color: var(--ok); } .flist li.bad .s { color: var(--accent); }
+.flist button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; }
+.prod { border: 1px solid var(--line); border-radius: 6px; padding: 20px; margin-bottom: 16px; background: #fcfcfd; }
+.prod-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.prod-head h3 { margin: 0; font-size: 18px; }
+.prod.removed { opacity: .55; }
+.prod.removed .prod-body { display: none; }
+.form-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
+@media (max-width: 760px) { .form-3 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .form-3 { grid-template-columns: 1fr; } .ib { padding: 20px 16px; } }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.submit-bar { position: sticky; bottom: 0; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-top: 1px solid var(--line); padding: 14px 0; margin-top: 8px; z-index: 5; }
+.submit-bar .wrap { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; max-width: 920px; }
+.status { font-size: 14px; color: var(--muted); }
+.gate { max-width: 560px; margin: 80px auto; text-align: center; }
+.done { text-align: center; padding: 60px 20px; }
+.done .ref { font: 600 18px var(--mono); color: var(--accent); margin: 10px 0 18px; }
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <div id="gate" class="wrap gate" hidden>
+    <h1>This link is incomplete</h1>
+    <p class="muted">Please open the full link you were sent. It contains a key that gives access to this form.</p>
+  </div>
+
+  <div id="app" hidden>
+  <section class="page-hero"><div class="wrap intake">
+    <span class="eyebrow">Website information</span>
+    <h1>Help us finish your website</h1>
+    <p>Most of the current site uses placeholder details. Please fill in or correct everything below and upload original files. Your answers save automatically in this browser, so you can come back later. Fields marked <span style="color:var(--accent)">*</span> are required.</p>
+  </div></section>
+
+  <form id="intake" class="wrap intake" novalidate style="padding-top:32px">
+    <div class="ib">
+      <h2><span class="num">1</span>Business &amp; contact details</h2>
+      <p class="hint">These appear in the header, footer, contact page and every WhatsApp button.</p>
+      <div class="form-2">
+        <div class="field"><label class="req" for="b_company">Company / legal name</label><input id="b_company" data-k="business.company" required><span class="err"></span></div>
+        <div class="field"><label for="b_brand">Name shown on the website</label><input id="b_brand" data-k="business.displayName" placeholder="e.g. iCatch Pakistan"></div>
+        <div class="field"><label class="req" for="b_contact">Contact person</label><input id="b_contact" data-k="business.contactName" required><span class="err"></span></div>
+        <div class="field"><label for="b_role">Designation</label><input id="b_role" data-k="business.contactRole"></div>
+        <div class="field"><label class="req" for="b_phone">Phone number for the website</label><input id="b_phone" type="tel" data-k="business.phone" placeholder="+92 21 XXXXXXX" required><span class="err"></span></div>
+        <div class="field"><label class="req" for="b_wa">WhatsApp number that receives enquiries</label><input id="b_wa" type="tel" data-k="business.whatsapp" placeholder="+92 3XX XXXXXXX" required><span class="err"></span></div>
+        <div class="field"><label class="req" for="b_email">Email for enquiries</label><input id="b_email" type="email" data-k="business.email" required><span class="err"></span></div>
+        <div class="field"><label for="b_hours">Business hours</label><input id="b_hours" data-k="business.hours" placeholder="Mon–Sat, 10:00 AM – 7:00 PM"></div>
+      </div>
+      <div class="field"><label class="req" for="b_addr">Office / showroom address</label><textarea id="b_addr" rows="2" data-k="business.address" required></textarea><span class="err"></span></div>
+      <div class="form-2">
+        <div class="field"><label for="b_maps">Google Maps link</label><input id="b_maps" type="url" data-k="business.mapsUrl" placeholder="https://maps.app.goo.gl/..."></div>
+        <div class="field"><label for="b_domain">Website domain</label><input id="b_domain" data-k="business.domain" placeholder="e.g. icatch.pk (already owned, or to buy)"></div>
+      </div>
+      <div class="form-3">
+        <div class="field"><label for="s_fb">Facebook</label><input id="s_fb" type="url" data-k="social.facebook" placeholder="https://"></div>
+        <div class="field"><label for="s_ig">Instagram</label><input id="s_ig" type="url" data-k="social.instagram" placeholder="https://"></div>
+        <div class="field"><label for="s_li">LinkedIn</label><input id="s_li" type="url" data-k="social.linkedin" placeholder="https://"></div>
+        <div class="field"><label for="s_yt">YouTube</label><input id="s_yt" type="url" data-k="social.youtube" placeholder="https://"></div>
+        <div class="field"><label for="s_tt">TikTok</label><input id="s_tt" type="url" data-k="social.tiktok" placeholder="https://"></div>
+        <div class="field"><label for="s_other">Other</label><input id="s_other" data-k="social.other"></div>
+      </div>
+    </div>
+
+    <div class="ib">
+      <h2><span class="num">2</span>Relationship to iCatch</h2>
+      <p class="hint">The site presents itself as iCatch, so we need written permission before it goes live on a real domain.</p>
+      <div class="field"><label class="req" for="a_rel">Your company is…</label><select id="a_rel" data-k="authorisation.relationship" required>
+        <option value="">Choose one</option><option>iCatch (the manufacturer)</option><option>Official iCatch distributor for Pakistan</option><option>Authorised iCatch dealer</option><option>Reseller without written authorisation</option><option>Other</option></select><span class="err"></span></div>
+      <div class="field"><label for="a_note">Details</label><textarea id="a_note" rows="2" data-k="authorisation.details" placeholder="e.g. exclusive distributor since 2019, territories covered"></textarea></div>
+      <div class="field"><label>Authorisation letter / distributor agreement</label><div class="files" data-files="authorisation.documents"><input type="file" multiple accept=".pdf,image/*,.doc,.docx"><ul class="flist"></ul></div><small>PDF or photo. May we say "Authorised distributor" on the site only if this is provided.</small></div>
+    </div>
+
+    <div class="ib">
+      <h2><span class="num">3</span>Logo &amp; brand</h2>
+      <p class="hint">Original files keep the logo sharp at every size. Vector formats (SVG, AI, EPS, PDF) are best.</p>
+      <div class="field"><label class="req">Logo files</label><div class="files" data-files="brand.logoFiles" data-required="1"><input type="file" multiple accept=".svg,.ai,.eps,.pdf,.png,image/*,.zip"><ul class="flist"></ul></div><span class="err"></span></div>
+      <div class="form-2">
+        <div class="field"><label for="br_colors">Brand colours (hex codes if known)</label><input id="br_colors" data-k="brand.colors" placeholder="e.g. red #D7191F, black #000000"></div>
+        <div class="field"><label for="br_font">Brand font (if any)</label><input id="br_font" data-k="brand.font"></div>
+      </div>
+      <div class="field"><label>Brand guidelines, brochures, catalogues</label><div class="files" data-files="brand.guidelines"><input type="file" multiple accept=".pdf,image/*,.zip,.ppt,.pptx"><ul class="flist"></ul></div></div>
+    </div>
+
+    <div class="ib">
+      <h2><span class="num">4</span>Products</h2>
+      <p class="hint">These are the products currently on the site, with the little we know. Please correct every field, upload <b>original high-resolution photos</b> (at least 2000 px, plain background) and the official datasheet for each. Tick "Remove" for anything you don't sell, and add missing products at the end.</p>
+      <div id="products"></div>
+      <button type="button" class="btn btn-ghost" id="addProd">+ Add another product</button>
+    </div>
+
+    <div class="ib">
+      <h2><span class="num">5</span>Company story &amp; numbers</h2>
+      <p class="hint">Only include facts you can stand behind: they will appear on the site as written.</p>
+      <div class="field"><label for="c_about">About the company</label><textarea id="c_about" rows="4" data-k="content.about" placeholder="Who you are, since when, what makes you different"></textarea></div>
+      <div class="form-3">
+        <div class="field"><label for="c_year">Year established</label><input id="c_year" inputmode="numeric" data-k="content.established"></div>
+        <div class="field"><label for="c_dealers">Number of dealers</label><input id="c_dealers" data-k="content.dealerCount"></div>
+        <div class="field"><label for="c_cities">Cities covered</label><input id="c_cities" data-k="content.cities"></div>
+      </div>
+      <div class="field"><label for="c_warranty">Warranty terms (per product type)</label><textarea id="c_warranty" rows="2" data-k="content.warranty" placeholder="e.g. cameras 2 years, recorders 2 years, replacement or repair"></textarea></div>
+      <div class="field"><label for="c_certs">Certifications &amp; awards</label><input id="c_certs" data-k="content.certifications"></div>
+      <div class="field"><label>Certificates, project photos, installation photos</label><div class="files" data-files="content.mediaFiles"><input type="file" multiple accept="image/*,.pdf,.zip"><ul class="flist"></ul></div></div>
+    </div>
+
+    <div class="ib">
+      <h2><span class="num">6</span>Customers &amp; dealers</h2>
+      <div class="form-2">
+        <div class="field"><label for="d_price">Show prices on the website?</label><select id="d_price" data-k="sales.showPrices"><option>No: price on WhatsApp enquiry</option><option>Yes: retail prices</option><option>Only to logged-in dealers</option></select></div>
+        <div class="field"><label for="d_dealer">Accept new dealer applications?</label><select id="d_dealer" data-k="sales.dealerProgram"><option>Yes</option><option>No</option></select></div>
+      </div>
+      <div class="field"><label for="d_terms">Dealer requirements &amp; benefits</label><textarea id="d_terms" rows="3" data-k="sales.dealerTerms" placeholder="Minimum order, regions, margins, training, support"></textarea></div>
+      <div class="field"><label for="d_list">Existing dealers to list on the site (name, city, phone)</label><textarea id="d_list" rows="3" data-k="sales.dealerList"></textarea></div>
+      <div class="field"><label for="d_app">Mobile app / admin panel needs</label><textarea id="d_app" rows="2" data-k="sales.appNeeds" placeholder="What should customers and dealers be able to do in an app?"></textarea></div>
+    </div>
+
+    <div class="ib">
+      <h2><span class="num">7</span>Anything else</h2>
+      <div class="field"><label for="x_notes">Notes, references, sites you like</label><textarea id="x_notes" rows="4" data-k="notes"></textarea></div>
+      <div class="field"><label>Other files</label><div class="files" data-files="otherFiles"><input type="file" multiple><ul class="flist"></ul></div></div>
+      <label class="check"><input type="checkbox" id="confirm" required> I confirm the information is accurate and we have the right to use these files.</label>
+      <span class="err" id="confirmErr" style="color:var(--accent);font-size:13px"></span>
+    </div>
+  </form>
+
+  <div class="submit-bar"><div class="wrap"><span class="status" id="status">Draft saves automatically.</span><button class="btn btn-primary" id="send" type="button">Submit information</button></div></div>
+  </div>
+
+  <div id="done" class="wrap done" hidden>
+    <span class="eyebrow">Received</span>
+    <h1 style="margin-top:10px">Thank you. We have your information.</h1>
+    <div class="ref" id="ref"></div>
+    <p class="muted">Keep this reference. You can submit again with corrections at any time using the same link.</p>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="/js/data.js"></script>
+<script src="/js/main.js"></script>
+<script type="module">
+const KEY = new URLSearchParams(location.search).get('key') || '';
+const DRAFT = 'icatch-intake-draft';
+const $ = s => document.querySelector(s);
+const form = $('#intake');
+if (!KEY) { $('#gate').hidden = false; } else { $('#app').hidden = false; }
+document.querySelector('.wa-float')?.remove();
+new MutationObserver(() => document.querySelector('.wa-float')?.remove()).observe(document.body, { childList: true });
+
+const session = (() => { try { let s = localStorage.getItem('icatch-intake-sid'); if (!s) { s = crypto.randomUUID().replace(/-/g, '').slice(0, 16); localStorage.setItem('icatch-intake-sid', s); } return s; } catch { return crypto.randomUUID().replace(/-/g, '').slice(0, 16); } })();
+const files = {};                       // group key -> [{name,size,url,status}]
+let uploading = 0;
+let uploadFn = null;
+async function getUpload() { if (!uploadFn) uploadFn = (await import('/js/blob-client.js')).upload; return uploadFn; }
+
+const prodWrap = $('#products');
+let prodSeq = 0;
+function productBlock(p = {}) {
+  const i = prodSeq++;
+  const el = document.createElement('div');
+  el.className = 'prod'; el.dataset.i = i;
+  el.innerHTML = `
+    <div class="prod-head"><h3></h3><label class="check"><input type="checkbox" data-pk="remove"> Remove (we don't sell this)</label></div>
+    <div class="prod-body">
+      <div class="form-3">
+        <div class="field"><label>Product name</label><input data-pk="name"></div>
+        <div class="field"><label>Model number</label><input data-pk="model"></div>
+        <div class="field"><label>Category</label><select data-pk="category"><option>IP / Network camera</option><option>AHD camera</option><option>PTZ camera</option><option>Wi-Fi camera</option><option>NVR</option><option>DVR</option><option>Accessory</option><option>Other</option></select></div>
+        <div class="field"><label>Resolution</label><input data-pk="resolution" placeholder="e.g. 5MP 2592×1944"></div>
+        <div class="field"><label>Lens</label><input data-pk="lens" placeholder="e.g. 2.8 mm fixed"></div>
+        <div class="field"><label>Night vision</label><input data-pk="night" placeholder="e.g. 30 m IR / colour"></div>
+        <div class="field"><label>Weather rating</label><input data-pk="ip" placeholder="e.g. IP67"></div>
+        <div class="field"><label>Power</label><input data-pk="power" placeholder="e.g. PoE / 12V DC"></div>
+        <div class="field"><label>Audio / storage / AI</label><input data-pk="extras" placeholder="e.g. mic, SD 256GB, human detection"></div>
+      </div>
+      <div class="field"><label>Short description</label><textarea rows="2" data-pk="description"></textarea></div>
+      <div class="field"><label>Other specifications</label><textarea rows="2" data-pk="specs" placeholder="Anything else from the datasheet"></textarea></div>
+      <div class="form-2">
+        <div class="field"><label>High-resolution photos</label><div class="files" data-files="product.${i}.photos"><input type="file" multiple accept="image/*,.zip"><ul class="flist"></ul></div></div>
+        <div class="field"><label>Datasheet (PDF)</label><div class="files" data-files="product.${i}.datasheets"><input type="file" multiple accept=".pdf,image/*"><ul class="flist"></ul></div></div>
+      </div>
+    </div>`;
+  const set = (k, v) => { const f = el.querySelector(`[data-pk="${k}"]`); if (f) f.type === 'checkbox' ? (f.checked = !!v) : (f.value = v ?? ''); };
+  Object.entries(p).forEach(([k, v]) => set(k, v));
+  const title = () => { el.querySelector('h3').textContent = el.querySelector('[data-pk="name"]').value || `New product`; el.classList.toggle('removed', el.querySelector('[data-pk="remove"]').checked); };
+  el.addEventListener('input', title); title();
+  prodWrap.appendChild(el);
+  el.querySelectorAll('.files').forEach(wireFiles);
+  return el;
+}
+const catMap = { ip: 'IP / Network camera', ahd: 'AHD camera', recorders: 'NVR' };
+function seedProducts() {
+  PRODUCTS.forEach(p => productBlock({ name: p.name, model: p.specs.Model || '', category: catMap[p.category] || 'Other', resolution: p.specs.Resolution || '', description: p.description }));
+}
+$('#addProd').onclick = () => { productBlock({}).querySelector('[data-pk="name"]').focus(); saveDraft(); };
+
+const fmtSize = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+function renderFiles(box) {
+  const g = box.dataset.files, ul = box.querySelector('.flist');
+  ul.replaceChildren(...(files[g] || []).map((f, idx) => {
+    const li = document.createElement('li'); li.className = f.status === 'done' ? 'ok' : f.status === 'error' ? 'bad' : '';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = f.name;
+    const s = document.createElement('span'); s.className = 's'; s.textContent = f.status === 'done' ? `✓ ${fmtSize(f.size)}` : f.status === 'error' ? (f.error || 'failed') : `uploading ${f.pct || 0}%`;
+    const x = document.createElement('button'); x.type = 'button'; x.title = 'Remove'; x.textContent = '×';
+    x.onclick = () => { files[g].splice(idx, 1); renderFiles(box); saveDraft(); };
+    li.append(n, s, x); return li;
+  }));
+}
+function wireFiles(box) {
+  const g = box.dataset.files; files[g] ||= [];
+  renderFiles(box);
+  box.querySelector('input[type=file]').addEventListener('change', async e => {
+    const picked = [...e.target.files]; e.target.value = '';
+    for (const file of picked) {
+      const rec = { name: file.name, size: file.size, status: 'uploading', pct: 0 };
+      files[g].push(rec); renderFiles(box);
+      if (file.size > 100 * 1024 * 1024) { rec.status = 'error'; rec.error = 'over 100 MB'; renderFiles(box); continue; }
+      uploading++; status();
+      try {
+        const upload = await getUpload();
+        const safe = file.name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-120) || 'file';
+        const r = await upload(`intake-files/${session}/${safe}`, file, {
+          access: 'public', handleUploadUrl: '/api/upload', clientPayload: KEY, multipart: file.size > 8 * 1024 * 1024,
+          onUploadProgress: ({ percentage }) => { rec.pct = Math.round(percentage); renderFiles(box); }
+        });
+        rec.url = r.url; rec.status = 'done';
+      } catch (err) { rec.status = 'error'; rec.error = /not valid/i.test(err.message) ? 'invalid link' : 'failed, try again'; }
+      uploading--; renderFiles(box); status(); saveDraft();
+    }
+  });
+}
+
+function getPath(o, k) { return k.split('.').reduce((a, p) => a?.[p], o); }
+function setPath(o, k, v) { const ps = k.split('.'); let a = o; ps.slice(0, -1).forEach(p => a = a[p] ||= {}); a[ps.at(-1)] = v; }
+function collect() {
+  const d = {};
+  form.querySelectorAll('[data-k]').forEach(f => setPath(d, f.dataset.k, f.value.trim()));
+  const done = g => (files[g] || []).filter(f => f.status === 'done').map(({ name, size, url }) => ({ name, size, url }));
+  form.querySelectorAll('.ib .files[data-files]').forEach(b => { const g = b.dataset.files; if (!g.startsWith('product.')) setPath(d, g, done(g)); });
+  d.products = [...prodWrap.querySelectorAll('.prod')].map(el => {
+    const p = {}; el.querySelectorAll('[data-pk]').forEach(f => p[f.dataset.pk] = f.type === 'checkbox' ? f.checked : f.value.trim());
+    p.photos = done(`product.${el.dataset.i}.photos`); p.datasheets = done(`product.${el.dataset.i}.datasheets`); return p;
+  });
+  d.confirmed = $('#confirm').checked;
+  return d;
+}
+let saveT;
+function saveDraft() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(DRAFT, JSON.stringify({ d: collect(), files })); $('#status').textContent = 'Draft saved in this browser.'; } catch {} }, 400); }
+function loadDraft() {
+  let saved; try { saved = JSON.parse(localStorage.getItem(DRAFT)); } catch {}
+  if (!saved?.d) { seedProducts(); return; }
+  const d = saved.d;
+  form.querySelectorAll('[data-k]').forEach(f => { const v = getPath(d, f.dataset.k); if (v != null) f.value = v; });
+  Object.assign(files, Object.fromEntries(Object.entries(saved.files || {}).map(([g, arr]) => [g, arr.filter(f => f.status === 'done')])));
+  const prods = d.products?.length ? d.products : null;
+  if (prods) { prods.forEach((p, idx) => { const old = idx; const el = productBlock(p); ['photos', 'datasheets'].forEach(t => { if (`product.${old}.${t}` !== `product.${el.dataset.i}.${t}`) files[`product.${el.dataset.i}.${t}`] = files[`product.${old}.${t}`] || []; }); el.querySelectorAll('.files').forEach(renderFiles); }); }
+  else seedProducts();
+  $('#confirm').checked = !!d.confirmed;
+}
+function status() { $('#status').textContent = uploading ? `Uploading ${uploading} file(s)…` : 'Draft saves automatically.'; $('#send').disabled = uploading > 0; }
+
+if (KEY) {
+  loadDraft();
+  form.querySelectorAll('.files').forEach(b => { if (!b.closest('.prod')) wireFiles(b); });
+  form.addEventListener('input', saveDraft);
+  form.addEventListener('change', saveDraft);
+}
+
+function validate() {
+  let first = null;
+  form.querySelectorAll('.field').forEach(f => { f.classList.remove('invalid'); const e = f.querySelector('.err'); if (e) e.textContent = ''; });
+  const bad = (el, msg) => { const f = el.closest('.field'); f.classList.add('invalid'); const e = f.querySelector('.err'); if (e) e.textContent = msg; first ||= el; };
+  form.querySelectorAll('[data-k][required]').forEach(el => { if (!el.value.trim()) bad(el, 'Required'); });
+  const email = $('#b_email'); if (email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) bad(email, 'Check this email address');
+  ['#b_phone', '#b_wa'].forEach(s => { const el = $(s); if (el.value && !/^[+\d][\d\s()-]{6,20}$/.test(el.value.trim())) bad(el, 'Check this number'); });
+  form.querySelectorAll('.files[data-required]').forEach(b => { if (!(files[b.dataset.files] || []).some(f => f.status === 'done')) bad(b, 'Please upload at least one file'); });
+  $('#confirmErr').textContent = $('#confirm').checked ? '' : 'Please tick to confirm';
+  if (!$('#confirm').checked) first ||= $('#confirm');
+  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus?.({ preventScroll: true }); }
+  return !first;
+}
+$('#send').onclick = async () => {
+  if (uploading) return;
+  if (!validate()) { $('#status').textContent = 'Please fix the highlighted fields.'; return; }
+  const btn = $('#send'); btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch('/api/intake', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: KEY, data: collect() }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Could not send');
+    $('#app').hidden = true; $('#done').hidden = false; $('#ref').textContent = j.ref; scrollTo(0, 0);
+  } catch (e) { $('#status').textContent = e.message + '. Your draft is safe; please try again.'; }
+  btn.disabled = false; btn.textContent = 'Submit information';
+};
+</script>
+</body>
+</html>

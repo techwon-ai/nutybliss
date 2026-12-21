@@ -1,7 +1,10 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "dist",
   "headers": [
-    { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+    { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+    { "source": "/intake", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }, { "key": "Referrer-Policy", "value": "no-referrer" }] }
   ]
 }

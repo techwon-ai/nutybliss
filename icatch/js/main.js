@@ -95,7 +95,7 @@ function renderChrome() {
     header.innerHTML = `
       <nav class="wrap nav" aria-label="Main">
         <a href="/" class="logo" aria-label="iCatch, home">
-          <img src="/img/brand-icatch.png" alt="iCatch" class="logo-brand" width="228" height="62">
+          <img src="/img/icatch-logo.webp" alt="iCatch" class="logo-brand" width="1200" height="310">
         </a>
         <div class="nav-links" id="nav-links">
           <div class="nav-item"><a href="/shop" class="${act('/shop')}">Products</a>
@@ -103,7 +103,7 @@ function renderChrome() {
               <div><h4>IP / Network cameras</h4><ul>${byCat('ip')}</ul></div>
               <div><h4>AHD cameras</h4><ul>${byCat('ahd')}</ul></div>
               <div><h4>Recorders</h4><ul>${byCat('recorders')}</ul><p style="margin-top:18px"><a href="/shop" class="link-arrow">All products</a></p></div>
-              <div class="mega-promo"><img src="/img/icatch-8mp-network-bullet-camera-model-in-bla801b-psd-300x208.jpg" alt=""><div><b>8MP 4K bullet</b><p class="muted" style="margin:4px 0 8px;font-size:14px">Top of the iCatch range for wide areas.</p><a href="/product?id=in-bla801b-psd" class="link-arrow">Explore</a></div></div>
+              <div class="mega-promo"><img src="/img/icatch-8mp-network-bullet-camera-model-in-bla801b-psd.webp" alt=""><div><b>8MP 4K bullet</b><p class="muted" style="margin:4px 0 8px;font-size:14px">Top of the iCatch range for wide areas.</p><a href="/product?id=in-bla801b-psd" class="link-arrow">Explore</a></div></div>
             </div></div>
           </div>
           <div class="nav-item"><a href="/solutions" class="${act('/solutions')}">Solutions</a></div>
@@ -130,7 +130,7 @@ function renderChrome() {
       <div class="wrap">
         <div class="footer-grid">
           <div>
-            <img src="/img/brand-icatch.png" alt="iCatch" style="height:30px;width:auto;margin-bottom:16px;background:#fff;padding:6px 10px;border-radius:3px">
+            <img src="/img/icatch-logo-white.webp" alt="iCatch" width="1200" height="310" style="height:32px;width:auto;margin-bottom:16px">
             <p>iCatch IP and AHD cameras, DVRs and NVRs: reliable video security for homes, businesses and industry.</p>
           </div>
           <div><h4>Products</h4><ul>

@@ -24,7 +24,7 @@
 .slide h1, .slide h2 { font-size: clamp(36px, 5.4vw, 64px); font-weight: 800; margin: 14px 0 18px; }
 .slide p { font-size: 19px; opacity: .88; max-width: 520px; }
 .slide .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
-.slide-product { position: absolute; right: 6%; top: 50%; transform: translateY(-50%); width: min(44vw, 560px); z-index: 2; mix-blend-mode: multiply; }
+.slide-product { position: absolute; right: 6%; top: 50%; transform: translateY(-50%); width: min(44vw, 560px); z-index: 2; filter: drop-shadow(0 30px 40px rgba(0,0,0,.35)); }
 .hero-dots { position: absolute; z-index: 3; bottom: 28px; left: 0; right: 0; }
 .hero-dots .wrap { display: flex; gap: 10px; }
 .hero-dots button { width: 40px; height: 4px; border: 0; padding: 0; background: rgba(255,255,255,.4); cursor: pointer; }
@@ -93,7 +93,7 @@
 <main>
 <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Highlights" style="padding:0">
   <div class="slide dark active" style="background:radial-gradient(circle at 75% 50%, #2a3038 0%, #0f1215 65%)">
-    <img class="slide-product" src="/img/icatch-8mp-network-bullet-camera-model-in-bla801b-psd-300x208.jpg" alt="" style="mix-blend-mode:normal;border-radius:10px;width:min(40vw,520px)">
+    <img class="slide-product" src="/img/icatch-8mp-network-bullet-camera-model-in-bla801b-psd.webp" alt="" style="width:min(42vw,560px)">
     <div class="wrap slide-inner"><div class="slide-copy">
       <span class="eyebrow" style="color:#ff6b6f">iCatch · 8MP 4K</span>
       <h1>See every detail.<br>Day and night.</h1>
@@ -102,7 +102,7 @@
     </div></div>
   </div>
   <div class="slide light">
-    <img class="slide-product" src="/img/H.265-2MP-AI-CAM-300x266.jpg" alt="" style="mix-blend-mode:normal;border-radius:8px;width:min(34vw,420px)">
+    <img class="slide-product" src="/img/H.265-2MP-AI-CAM.webp" alt="" style="width:min(36vw,460px)">
     <div class="wrap slide-inner"><div class="slide-copy">
       <span class="eyebrow">AI series · IN-HC4201Z-P-E</span>
       <h2>H.265 AI Dome Camera</h2>
@@ -111,7 +111,7 @@
     </div></div>
   </div>
   <div class="slide dark" style="background:radial-gradient(circle at 75% 50%, #3a1416 0%, #120a0b 70%)">
-    <img class="slide-product" src="/img/icatch-muliple-ip-cameras-300x158.jpg" alt="" style="mix-blend-mode:normal;border-radius:10px;width:min(42vw,560px)">
+    <img class="slide-product" src="/img/icatch-muliple-ip-cameras.webp" alt="" style="width:min(44vw,600px)">
     <div class="wrap slide-inner"><div class="slide-copy">
       <span class="eyebrow" style="color:#ff6b6f">Partners</span>
       <h2>Become an iCatch dealer</h2>
@@ -135,9 +135,9 @@
   <div class="wrap">
     <div class="section-head center"><h2>Products</h2><p>A complete iCatch line-up for homes, businesses and industrial sites.</p></div>
     <div class="grid grid-3">
-      <a href="/shop?category=ip" class="cat-tile"><div class="txt"><h3>IP / Network Cameras</h3><p>2MP–8MP domes and bullets for crisp, scalable systems.</p><span class="link-arrow">Explore</span></div><img src="/img/icatch-muliple-ip-cameras-300x158.jpg" alt="iCatch IP camera range" loading="lazy"></a>
-      <a href="/shop?category=ahd" class="cat-tile"><div class="txt"><h3>AHD Cameras</h3><p>Analog HD over coaxial cable: the economical upgrade path.</p><span class="link-arrow">Explore</span></div><img src="/img/2mp-ahd-0201-300x189.jpg" alt="iCatch AHD bullet camera" loading="lazy"></a>
-      <a href="/shop?category=recorders" class="cat-tile"><div class="txt"><h3>DVR / NVR Recorders</h3><p>H.265 recorders sized to your camera count and retention.</p><span class="link-arrow">Explore</span></div><img src="/img/h.265ivr-300x189.jpg" alt="iCatch H.265 recorder" loading="lazy"></a>
+      <a href="/shop?category=ip" class="cat-tile"><div class="txt"><h3>IP / Network Cameras</h3><p>2MP–8MP domes and bullets for crisp, scalable systems.</p><span class="link-arrow">Explore</span></div><img src="/img/icatch-muliple-ip-cameras.webp" alt="iCatch IP camera range" loading="lazy"></a>
+      <a href="/shop?category=ahd" class="cat-tile"><div class="txt"><h3>AHD Cameras</h3><p>Analog HD over coaxial cable: the economical upgrade path.</p><span class="link-arrow">Explore</span></div><img src="/img/2mp-ahd-0201.webp" alt="iCatch AHD bullet camera" loading="lazy"></a>
+      <a href="/shop?category=recorders" class="cat-tile"><div class="txt"><h3>DVR / NVR Recorders</h3><p>H.265 recorders sized to your camera count and retention.</p><span class="link-arrow">Explore</span></div><img src="/img/h.265ivr.webp" alt="iCatch H.265 recorder" loading="lazy"></a>
     </div>
   </div>
 </section>
@@ -153,10 +153,10 @@
   <div class="wrap">
     <div class="head-row"><div><span class="eyebrow">Solutions</span><h2>Security for every space</h2></div><a href="/solutions" class="link-arrow">All solutions</a></div>
     <div class="grid grid-4">
-      <a href="/solutions#home" class="sol-tile"><img src="/img/icatch-5mp-network-bullet-camera-model-in-bla501b-psd-300x209.jpg" alt="" loading="lazy"><div class="txt"><h3>Homes</h3><p>Gates, doors and rooftops, with live view on your phone.</p><span class="more">Learn more</span></div></a>
-      <a href="/solutions#retail" class="sol-tile"><img src="/img/icatch-2mp-network-dome-camera-model-in-hc4201z-p-300x299.jpg" alt="" loading="lazy"><div class="txt"><h3>Retail</h3><p>Counters, stock and entrances covered.</p><span class="more">Learn more</span></div></a>
-      <a href="/solutions#office" class="sol-tile"><img src="/img/icatch-5mp-network-dome-camera-model-in-vd501b-psd-300x304.jpg" alt="" loading="lazy"><div class="txt"><h3>Offices &amp; banks</h3><p>Discreet HD coverage for high-footfall spaces.</p><span class="more">Learn more</span></div></a>
-      <a href="/solutions#industrial" class="sol-tile"><img src="/img/h.265ivr-300x189.jpg" alt="" loading="lazy"><div class="txt"><h3>Industrial</h3><p>Perimeters, yards and control rooms.</p><span class="more">Learn more</span></div></a>
+      <a href="/solutions#home" class="sol-tile"><img src="/img/icatch-5mp-network-bullet-camera-model-in-bla501b-psd.webp" alt="" loading="lazy"><div class="txt"><h3>Homes</h3><p>Gates, doors and rooftops, with live view on your phone.</p><span class="more">Learn more</span></div></a>
+      <a href="/solutions#retail" class="sol-tile"><img src="/img/icatch-2mp-network-dome-camera-model-in-hc4201z-p.webp" alt="" loading="lazy"><div class="txt"><h3>Retail</h3><p>Counters, stock and entrances covered.</p><span class="more">Learn more</span></div></a>
+      <a href="/solutions#office" class="sol-tile"><img src="/img/icatch-5mp-network-dome-camera-model-in-vd501b-psd.webp" alt="" loading="lazy"><div class="txt"><h3>Offices &amp; banks</h3><p>Discreet HD coverage for high-footfall spaces.</p><span class="more">Learn more</span></div></a>
+      <a href="/solutions#industrial" class="sol-tile"><img src="/img/h.265ivr.webp" alt="" loading="lazy"><div class="txt"><h3>Industrial</h3><p>Perimeters, yards and control rooms.</p><span class="more">Learn more</span></div></a>
     </div>
   </div>
 </section>

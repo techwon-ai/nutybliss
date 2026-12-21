@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .vercel/
+.pydeps/
+.models/
+.orig/
