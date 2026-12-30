@@ -286,8 +286,9 @@ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const p=$
   if(standalone)return;
   var deferred=null;
   function mk(){ var b=document.getElementById('nb-admin-install'); if(b)return b;
-    b=document.createElement('button'); b.id='nb-admin-install'; b.type='button'; b.textContent='📲 Install Admin App';
-    b.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9999;display:none;background:#5b2a8a;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-family:inherit;font-size:14px;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer';
+    b=document.createElement('button'); b.id='nb-admin-install'; b.type='button';
+    b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg><span>Install Admin app</span>';
+    b.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9999;display:none;align-items:center;gap:8px;background:#fff;color:#1f2937;border:1px solid #e5e7eb;border-radius:12px;padding:10px 16px;font-family:inherit;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(17,24,39,.16);cursor:pointer';
     document.body.appendChild(b); return b; }
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; var b=mk(); b.style.display='inline-flex';
     b.onclick=function(){ if(!deferred)return; deferred.prompt(); deferred.userChoice.finally(function(){deferred=null;b.style.display='none';}); }; });

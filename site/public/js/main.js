@@ -340,8 +340,8 @@ document.addEventListener('DOMContentLoaded', () => {
     var b=document.createElement('button');
     b.id='nb-install';
     b.type='button';
-    b.innerHTML='📲 Install App';
-    b.style.cssText='position:fixed;left:18px;bottom:18px;z-index:9998;display:none;align-items:center;gap:7px;background:#5b2a8a;color:#fff;border:2px solid #2a1140;border-radius:999px;padding:11px 18px;font-family:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer';
+    b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg><span>Install app</span>';
+    b.style.cssText='position:fixed;left:18px;bottom:18px;z-index:9998;display:none;align-items:center;gap:8px;background:#fff;color:#1f2937;border:1px solid #e5e7eb;border-radius:12px;padding:10px 15px;font-family:inherit;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(17,24,39,.14);cursor:pointer;-webkit-font-smoothing:antialiased';
     document.body.appendChild(b);
     return b;
   }
