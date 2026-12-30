@@ -35,7 +35,7 @@
 }
 
 /* Product visual */
-.product-visual { position: sticky; top: 100px; }
+.product-visual { position: static; }
 .product-stage {
   position: relative; height: 440px;
   display: flex; align-items: center; justify-content: center;
@@ -292,7 +292,12 @@ function renderProduct() {
         </div>
         <button class="add-cart-big" id="add-btn" onclick="addToCart()">🛒 Add to Cart</button>
       </div>
-      <button class="add-cart-big" id="buy-btn" onclick="buyNow()" style="width:100%;background:var(--orange);border-color:var(--ink);margin-bottom:12px;">⚡ Buy it Now</button>
+      <button class="add-cart-big" id="buy-btn" onclick="buyNow()" style="width:100%;background:var(--orange);border-color:var(--ink);margin-bottom:14px;">⚡ Buy it Now</button>
+      <div class="buy-reassure" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center;font-family:'Fredoka',sans-serif;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:16px;">
+        <span style="display:inline-flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Secure checkout</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg> Cash on Delivery</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg> Delivered in 2–4 days</span>
+      </div>
       <a href="/cart.html" class="btn btn-ghost btn-full" style="margin-bottom:20px;">View Cart →</a>
 
       <!-- Trust mini -->
