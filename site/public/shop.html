@@ -210,6 +210,7 @@ function renderProducts() {
           <span class="product-sale">${formatPrice(p.price)}</span>
         </div>
         <button class="product-add" id="add-${slug}" onclick="handleAddToCart(getActiveProductId('${slug}'), this)">Add to Cart</button>
+        <button class="product-add" onclick="handleBuyNow(getActiveProductId('${slug}'), this)" style="margin-top:8px;background:var(--orange);color:#fff;">⚡ Buy it Now</button>
         <a href="/product.html?id=${p.id}" class="product-detail-link">View details →</a>
       </div>`;
   }).join('');

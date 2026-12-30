@@ -292,6 +292,7 @@ function renderProduct() {
         </div>
         <button class="add-cart-big" id="add-btn" onclick="addToCart()">🛒 Add to Cart</button>
       </div>
+      <button class="add-cart-big" id="buy-btn" onclick="buyNow()" style="width:100%;background:var(--orange);border-color:var(--ink);margin-bottom:12px;">⚡ Buy it Now</button>
       <a href="/cart.html" class="btn btn-ghost btn-full" style="margin-bottom:20px;">View Cart →</a>
 
       <!-- Trust mini -->
@@ -379,6 +380,24 @@ async function addToCart() {
     }
   } catch(e) {
     btn.disabled = false; btn.textContent = '🛒 Add to Cart';
+    showToast('Network error. Try again.');
+  }
+}
+
+async function buyNow() {
+  const btn = document.getElementById('buy-btn');
+  btn.disabled = true; btn.textContent = 'Processing…';
+  try {
+    const data = await Cart.add(selectedVariant.id, qty);
+    if (data.success) {
+      try { if (window.fbq) fbq('track', 'InitiateCheckout'); } catch(e) {}
+      window.location.href = '/cart.html';
+    } else {
+      btn.disabled = false; btn.textContent = '⚡ Buy it Now';
+      showToast('Something went wrong. Try again.');
+    }
+  } catch(e) {
+    btn.disabled = false; btn.textContent = '⚡ Buy it Now';
     showToast('Network error. Try again.');
   }
 }

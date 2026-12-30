@@ -77,6 +77,25 @@ function showToast(msg, duration = 2600) {
   toast._timer = setTimeout(() => toast.classList.remove('show'), duration);
 }
 
+// ── Buy Now: add then go straight to checkout ─────────────────────────────────
+async function handleBuyNow(productId, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = 'Processing…'; }
+  try {
+    const data = await Cart.add(productId, 1);
+    if (data.success) {
+      try { if (window.fbq) fbq('track', 'AddToCart', { content_ids: [productId], currency: 'PKR' }); } catch(e) {}
+      try { if (window.fbq) fbq('track', 'InitiateCheckout'); } catch(e) {}
+      window.location.href = '/cart.html';
+    } else {
+      showToast('Something went wrong. Try again.');
+      if (btn) { btn.disabled = false; btn.textContent = '⚡ Buy Now'; }
+    }
+  } catch (e) {
+    showToast('Network error. Try again.');
+    if (btn) { btn.disabled = false; btn.textContent = '⚡ Buy Now'; }
+  }
+}
+
 // ── Add to cart handler ───────────────────────────────────────────────────────
 async function handleAddToCart(productId, btn) {
   if (btn) {
