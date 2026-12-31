@@ -29,7 +29,8 @@
 <title>NUTYBLISS — Spoonfuls of pure peanut joy</title>
 <link rel="stylesheet" href="/css/style.css" />
 <link rel="stylesheet" href="/css/film.css" />
-<link rel="modulepreload" href="/js/vendor/three.module.min.js" />
+<link rel="preload" href="/fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/film/v1/film.json" as="fetch" crossorigin />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"NUTYBLISS","url":"https://nutybliss.pk","logo":"https://nutybliss.pk/images/logo.png","description":"Pakistan's cleanest peanut butter — stone-ground, no palm oil, no added sugar, no preservatives.","contactPoint":{"@type":"ContactPoint","contactType":"customer service","telephone":"+92-300-1234567"}}
 </script>
@@ -57,30 +58,32 @@ src="https://www.facebook.com/tr?id=1159321713757067&ev=PageView&noscript=1"
 <body class="film-page">
 <div id="site-nav"></div>
 
-<!-- The film: scroll drives one camera through a real-time 3D set (js/scene.js) -->
+<!-- The film: scroll plays frames rendered in advance from a 3D set (tools/film) -->
 <section class="film" id="film">
   <div class="stage" id="stage">
     <h1 class="film-h1">Go nuts.</h1>
-    <img class="poster" src="/images/jar-classic.webp" alt="NUTYBLISS Classic peanut butter, 500 g jar" width="900" height="900" fetchpriority="high" />
+    <picture class="poster">
+      <source media="(max-aspect-ratio: 95/100)" srcset="/film/v1/p-stop/0.webp" />
+      <img src="/film/v1/l-stop/0.webp" alt="A jar of NUTYBLISS Classic peanut butter standing between giant orange letters that spell Go Nuts" width="1600" height="800" fetchpriority="high" />
+    </picture>
     <canvas id="set" aria-hidden="true"></canvas>
 
     <div class="shot on" data-shot="hero">
       <p>Stone-ground peanut butter, made in Pakistan. Roasted peanuts, a pinch of salt, and that&rsquo;s the recipe.</p>
       <div class="row">
-        <button class="pill" type="button" data-jump="fl">Pick a flavour</button>
+        <a class="pill" href="/shop.html" data-jump="fl">Pick a flavour</a>
         <a class="pill line" href="/shop.html">Shop all jars</a>
       </div>
     </div>
-    <div class="cue" id="cue">Scroll to open the jar</div>
+    <div class="cue" id="cue">Scroll to pop the cap</div>
 
     <div class="shot top" data-shot="open">
-      <h2>Take it apart.</h2>
-      <p>Two ingredients go in the jar. You can read the whole label in one breath.</p>
+      <h2>Pop the cap.</h2>
+      <p>Roasted peanuts and a pinch of salt. That is all we put in the jar, so it is all that comes out.</p>
     </div>
-    <div class="call side" style="--l:54px"><i></i><span><b>500 g jar</b>Also in 250 g and 1 kg</span></div>
-    <div class="call down" style="--l:150px"><i></i><span><b>99.5% peanuts</b>The other 0.5% is salt</span></div>
-    <div class="call up" style="--l:112px"><i></i><span><b>No palm oil</b>No added sugar or preservatives</span></div>
-    <div class="call down" style="--l:64px"><i></i><span><b>25 g protein</b>in every 100 g of Classic</span></div>
+    <div class="call left up" data-l="0" data-p="0"><i></i><span><b>99.5% peanuts</b>The other 0.5% is salt</span></div>
+    <div class="call right flip" data-l="1" data-p="2"><i></i><span><b>No palm oil</b><em>No added sugar or preservatives</em></span></div>
+    <div class="call left flip" data-l="2" data-p="3"><i></i><span><b>25 g protein</b><em>in every 100 g of Classic</em></span></div>
 
     <div class="shot" data-fl="0">
       <h2>Classic Smooth</h2>
@@ -179,6 +182,6 @@ src="https://www.facebook.com/tr?id=1159321713757067&ev=PageView&noscript=1"
 <div id="site-footer"></div>
 <script src="/js/main.js"></script>
 <script src="/js/bundles.js"></script>
-<script type="module" src="/js/film.js"></script>
+<script src="/js/film.js"></script>
 </body>
 </html>

@@ -17,7 +17,14 @@ app.use(cookieSession({
   maxAge: 7 * 24 * 60 * 60 * 1000,
   httpOnly: true, sameSite: 'lax', secure: Boolean(process.env.VERCEL)
 }));
-app.use(express.static(path.join(__dirname, 'public')));
+// The CDN keeps every static file until the next deployment, so visitors rarely wait for this server.
+// Film frames and fonts never change under the same name, so browsers keep those for a year.
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders: (res, file) => {
+    const forever = /[\\/](film|fonts)[\\/]/.test(file), picture = /\.(webp|png|jpg|ico)$/.test(file);
+    res.setHeader('Cache-Control', forever ? 'public, max-age=31536000, s-maxage=31536000, immutable' : picture ? 'public, max-age=86400, s-maxage=31536000' : 'public, max-age=0, s-maxage=31536000, must-revalidate');
+  }
+}));
 app.use('/api/payment', paymentRoutes);
 app.use('/api', apiRoutes);
 app.get('*', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });

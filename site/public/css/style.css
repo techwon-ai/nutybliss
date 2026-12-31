@@ -1,5 +1,6 @@
 /* ============ NUTYBLISS — shared design system ============ */
-@import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Fredoka:wght@400;500;600;700&display=swap');
+@font-face { font-family: 'Bagel Fat One'; src: url('/fonts/bagel-fat-one.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('/fonts/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 
 :root {
   --bg:      #fff1d9;

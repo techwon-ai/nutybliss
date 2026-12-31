@@ -15,12 +15,11 @@ body.film-page{background:var(--plum);color:var(--cocoa);overflow-x:clip}
 :where(.film-page) :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 
 /* the film */
-.film{position:relative;background:var(--plum);color:var(--cream)}
+.film{position:relative;height:calc(6.8*76vh + 100vh);background:var(--plum);color:var(--cream)}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(90% 80% at 50% 50%,#5b1ba8,#23063f 90%)}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s}
-.stage.ready canvas{opacity:1}
-.poster{position:absolute;left:50%;top:50%;height:58%;transform:translate(-50%,-50%);transition:opacity .4s}
-.stage.ready .poster{opacity:0}
+.stage canvas,.poster,.poster img{position:absolute;inset:0;width:100%;height:100%!important}
+.poster img{object-fit:cover}
+.stage canvas{opacity:0}.stage.ready canvas{opacity:1}
 .shot{position:absolute;left:clamp(18px,4.4vw,64px);bottom:clamp(26px,6vh,64px);max-width:min(400px,calc(100vw - 36px));opacity:0;visibility:hidden;transform:translateY(22px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
 .shot.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .shot.right{left:auto;right:clamp(18px,4.4vw,64px)}
@@ -41,15 +40,15 @@ body.film-page{background:var(--plum);color:var(--cocoa);overflow-x:clip}
 .shot[data-shot=hero],.cue{margin-bottom:34px} /* clears the promo bar on the first screen */
 .cue{position:absolute;right:clamp(18px,4.4vw,64px);bottom:clamp(26px,6vh,64px);font-weight:600;font-size:15px;transition:opacity .3s}
 .cue.off{opacity:0}
-.call{position:absolute;left:0;top:0;opacity:0;pointer-events:none;width:0;height:0}
-.call::before{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--sun)}
-.call i{position:absolute;left:0;width:2px;background:var(--sun)}
-.call.up i{bottom:0;height:var(--l,90px)}.call.down i{top:0;height:var(--l,90px)}
-/* sideways leader for the lid */
-.call.side i{left:0;top:-1px;width:var(--l);height:2px}.call.side span{left:calc(var(--l) + 10px)!important;top:-14px}
-.call span{position:absolute;left:-14px;width:max-content;max-width:190px;font-size:15px;font-weight:500;line-height:1.3;text-shadow:0 1px 12px rgba(20,2,38,.7)}
-.call.up span{bottom:calc(var(--l,90px) + 8px)}.call.down span{top:calc(var(--l,90px) + 8px)}
-.call b{display:block;font-family:'Bagel Fat One',cursive;font-weight:400;font-size:23px;line-height:1.05}
+.call{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .3s;pointer-events:none;--l:clamp(70px,9vw,150px)}
+.call.on{opacity:1}
+.call::before{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 4px rgba(42,18,7,.35)}
+.call i{position:absolute;top:-1px;height:2px;width:var(--l);background:var(--cream)}
+.call span{position:absolute;top:-15px;width:max-content;max-width:190px;font-size:16px;font-weight:500;line-height:1.3;text-shadow:0 1px 12px rgba(60,10,0,.75)}
+.call.right i{left:0}.call.right span{left:calc(var(--l) + 12px)}
+.call.left i{right:0}.call.left span{right:calc(var(--l) + 12px);text-align:right}
+.call b{display:block;white-space:nowrap;font-family:'Bagel Fat One',cursive;font-weight:400;font-size:clamp(23px,2vw,30px);line-height:1.05}
+.call em{font-style:normal}
 .tabs{position:absolute;right:clamp(18px,4.4vw,64px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .3s}
 .tabs.on{opacity:1;visibility:visible}
 .tabs button{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:rgba(26,4,48,.42);color:var(--cream);font-size:15px;font-weight:600;transition:background .2s,color .2s}
@@ -108,18 +107,12 @@ body.film-page{background:var(--plum);color:var(--cocoa);overflow-x:clip}
   .tabs{top:84px;right:0;left:0;transform:none;flex-direction:row;justify-content:flex-start;overflow-x:auto;padding:0 18px;scrollbar-width:none}
   .tabs{gap:5px;padding:0 12px}.tabs button{flex:1 0 auto;padding:0 10px;font-size:14px}
   .film-page .nav-menu{background:var(--cream);color:var(--cocoa)}
-  .call{--l:62px!important}.call b{font-size:19px}.call span{font-size:14px;max-width:128px}
-  .call.up span,.call.down span,.call.side span{top:-12px;bottom:auto;left:calc(var(--l) + 8px)!important}
-  .call i,.call.up i,.call.down i{left:0;top:-1px;bottom:auto;width:var(--l);height:2px}
+  .call{--l:22px}.call b{font-size:17px}.call span{font-size:13.5px;top:-11px}.call em{display:none}
+  .call.up i{right:auto;left:-1px;top:auto;bottom:0;width:2px;height:112px}.call.up span{right:auto;left:-108px;top:auto;bottom:118px;text-align:left}
+  .call.flip.right i{left:auto;right:0}.call.flip.right span{left:auto;right:calc(var(--l) + 8px);text-align:right;max-width:74px}.call.flip b{white-space:normal}
+  .call.flip.left i{right:auto;left:0}.call.flip.left span{right:auto;left:calc(var(--l) + 8px);text-align:left;max-width:74px}
   .recipe .wrap{grid-template-columns:1fr}
   .recipe img{max-width:250px;justify-self:center;margin:0 0 -24px}
   .facts{grid-template-columns:1fr 1fr}
 }
-/* no WebGL: the same story as plain sections */
-.no3d .film{height:auto!important}.no3d .stage{position:static;height:auto;padding:110px 20px 40px}
-.no3d .stage canvas,.no3d .tabs,.no3d .cue,.no3d .call{display:none}
-.no3d .poster{position:static;display:block;height:300px;transform:none;margin:0 auto}
-.no3d .film-h1{position:static;width:auto;height:auto;clip-path:none;text-align:center;font-size:clamp(64px,16vw,150px);line-height:.9;color:var(--sun)}
-.no3d .shot{position:static;opacity:1;visibility:visible;transform:none;max-width:560px;margin:0 auto 56px;text-align:center}
-.no3d .shot .row,.no3d .shot .price{justify-content:center}
 @media (prefers-reduced-motion:reduce){.shot,.pack .jars img,.pill{transition:none}}

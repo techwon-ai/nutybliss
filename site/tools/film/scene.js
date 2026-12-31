@@ -1,10 +1,13 @@
-// NUTYBLISS homepage film: one real-time 3D set, one camera, driven by scroll.
-// Shots: hero > label close-up > exploded jar > five flavours > gym > kids.
+// NUTYBLISS homepage film: one 3D set, one camera. This is the source of the frames in
+// public/film; visitors never download it. Re-render with: node tools/film/bake.js
+// Shots: hero > cap off > five flavours > gym > kids.
 // Everything is built in code from the measured jar profile; the only downloads
 // are the five label textures and the brand font.
 import * as THREE from './vendor/three.module.min.js';
 import { FontLoader } from './vendor/FontLoader.js';
 import { TextGeometry } from './vendor/TextGeometry.js';
+import { butterMaterials, butterGeometry } from './butter.js';
+import { splashGeometry } from './splash.js';
 
 const V3 = THREE.Vector3, C = THREE.Color;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -14,21 +17,21 @@ const rand = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(4242);
 
 // ── packaging colours, sampled from the jars ────────────────────────────────
 export const FLAVOURS = [
-  { key: 'classic',   word: 'CLASSIC',   base: '#4d1590', accent: '#ff6a1f', butter: '#b98247', letter: '#ffb21a' },
-  { key: 'crunchy',   word: 'CRUNCHY',   base: '#1f929e', accent: '#ff8a24', butter: '#bd7a38', letter: '#fff0d2' },
-  { key: 'honey',     word: 'HONEY',     base: '#e0a200', accent: '#8a351c', butter: '#cc8438', letter: '#fff0d2' },
-  { key: 'choco',     word: 'CHOCO',     base: '#cf3a22', accent: '#3b1d10', butter: '#5a321d', letter: '#ffc21a' },
-  { key: 'chocoChip', word: 'CHOC CHIP', base: '#74100c', accent: '#e8352a', butter: '#d3853e', letter: '#ff8a24' }
+  { key: 'classic',   word: 'CLASSIC',   base: '#4d1590', accent: '#ff6a1f', letter: '#ffb21a' },
+  { key: 'crunchy',   word: 'CRUNCHY',   base: '#1f929e', accent: '#ff8a24', letter: '#fff0d2' },
+  { key: 'honey',     word: 'HONEY',     base: '#e0a200', accent: '#8a351c', letter: '#fff0d2' },
+  { key: 'choco',     word: 'CHOCO',     base: '#cf3a22', accent: '#3b1d10', letter: '#ffc21a' },
+  { key: 'chocoChip', word: 'CHOC CHIP', base: '#74100c', accent: '#e8352a', letter: '#ff8a24' }
 ];
 
 // ── scroll timeline (units are screens of scroll) ───────────────────────────
-const T = { hero: 0, close: 0.85, open: 1.75, hold: 2.35, fl: 3.25, step: 0.72, gym: 7.15, kids: 8.1, end: 8.45 };
+const T = { hero: 0, open: 1.1, hold: 1.4, fl: 2.35, step: 0.62, gym: 5.7, kids: 6.55, end: 6.8 };
 export const TIMELINE = T;
 const X = { car: 30, gym: 60, kids: 90 };
 
-export async function createScene({ canvas, callouts = [], onReady, reduced = false }) {
-  const mobile = matchMedia('(max-width: 820px), (pointer: coarse)').matches;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+export async function createScene({ canvas }) {
+  const mobile = false, reduced = false; // rendered ahead of time, so always full quality
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
@@ -97,29 +100,16 @@ export async function createScene({ canvas, callouts = [], onReady, reduced = fa
   const tl = new THREE.TextureLoader();
   const tex = u => new Promise((ok, no) => tl.load(u, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, no));
   const [labels, mascotT, font] = await Promise.all([
-    Promise.all(FLAVOURS.map(f => tex(`/3d/label-${f.key}.webp`))),
-    tex('/images/mascot.webp'),
-    new Promise((ok, no) => new FontLoader().load('/3d/bagel.json', ok, undefined, no))
+    Promise.all(FLAVOURS.map(f => tex(`./3d/label-${f.key}.webp`))),
+    tex('./mascot.webp'),
+    new Promise((ok, no) => new FontLoader().load('./3d/bagel.json', ok, undefined, no))
   ]);
 
   // ── the jar (1 unit = jar radius; profile measured from the product photo) ─
   const pts = a => a.map(([r, y]) => new THREE.Vector2(r, y));
   const SEG = mobile ? 64 : 96;
   const glassGeo = new THREE.LatheGeometry(pts([[0, 0.05], [0.7, 0.05], [0.8, 0], [0.89, 0.035], [0.955, 0.13], [0.988, 0.27], [1, 0.42], [1, 1.76], [0.985, 1.85], [0.945, 1.93], [0.9, 1.98], [0.895, 2.08], [0.91, 2.1], [0.91, 2.14], [0.88, 2.16]]), SEG);
-  const coreGeo = new THREE.LatheGeometry(pts([[0, 0.07], [0.74, 0.07], [0.86, 0.1], [0.92, 0.18], [0.955, 0.32], [0.965, 0.45], [0.965, 1.75], [0.945, 1.84], [0.9, 1.92], [0.86, 1.95]]), SEG);
-  const swirlGeo = (() => { // spooned swirl on top of the butter
-    const g = new THREE.CylinderGeometry(0.86, 0.86, 0.001, SEG, 1), R = 22, P = [], N = [], I = [];
-    g.dispose();
-    for (let i = 0; i <= R; i++) for (let j = 0; j <= SEG; j++) {
-      const r = i / R, a = j / SEG * Math.PI * 2, w = Math.sin(a - r * 11);
-      const y = 1.95 + 0.2 * Math.pow(1 - r, 1.6) + 0.055 * w * r * (1 - r) * 3.4 - 0.05 * Math.sin(r * Math.PI);
-      P.push(Math.cos(a) * r * 0.86, y, Math.sin(a) * r * 0.86); N.push(0, 1, 0);
-      if (i < R && j < SEG) { const k = i * (SEG + 1) + j; I.push(k, k + 1, k + SEG + 1, k + 1, k + SEG + 2, k + SEG + 1); }
-    }
-    const b = new THREE.BufferGeometry();
-    b.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-    b.setIndex(I); b.computeVertexNormals(); return b;
-  })();
+  const [coreGeo, swirlGeo] = butterGeometry(mobile);
   const labelGeo = new THREE.CylinderGeometry(1.008, 1.008, 1.25, SEG, 1, true, Math.PI); // seam at the back
   const lidGeo = (() => {
     const s = new THREE.Shape(), n = 92;
@@ -131,15 +121,10 @@ export async function createScene({ canvas, callouts = [], onReady, reduced = fa
   })();
   const lidTop = new THREE.TorusGeometry(0.84, 0.018, 8, SEG); lidTop.rotateX(Math.PI / 2); lidTop.translate(0, 2.592, 0);
 
-  const speck = (() => { // roasted-skin flecks in the butter
-    const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
-    x.fillStyle = '#fff'; x.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 520; i++) { x.fillStyle = `rgba(${70 + rand() * 60 | 0},${30 + rand() * 30 | 0},10,${0.12 + rand() * 0.5})`; x.beginPath(); x.ellipse(rand() * 512, rand() * 512, 0.6 + rand() * 1.8, 0.6 + rand() * 1.2, rand() * 3, 0, 7); x.fill(); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1); t.colorSpace = THREE.SRGBColorSpace; return t;
-  })();
-  const glassMat = new THREE.MeshPhysicalMaterial({ color: '#fff4e4', transparent: true, opacity: 0.13, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 2.4 });
+  // glass adds reflections only, so it never greys what is behind it
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: '#000', transparent: true, blending: THREE.AdditiveBlending, roughness: 0.07, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.8 });
   const lidMat = new THREE.MeshPhysicalMaterial({ color: '#17141a', roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 1.5 });
-  const coreMats = FLAVOURS.map(f => new THREE.MeshPhysicalMaterial({ color: f.butter, map: speck, roughness: 0.5, clearcoat: 0.55, clearcoatRoughness: 0.3, envMapIntensity: 0.8 }));
+  const coreMats = await butterMaterials(FLAVOURS.map(f => f.key), 1024);
   const labelMats = labels.map(t => new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.46, clearcoat: 0.45, clearcoatRoughness: 0.22, envMapIntensity: 0.9, side: THREE.DoubleSide }));
 
   function makeJar(i) {
@@ -209,13 +194,18 @@ export async function createScene({ canvas, callouts = [], onReady, reduced = fa
     nut([-2.5, 0.5, 4.6], 0.44), nut([2.7, 2.85, 4.3], 0.36), nut([5.6, 1.2, -5], 0.6), nut([-6.2, 1.6, -5.5], 0.6)
   ]);
   const ring = [];
-  for (let i = 0; i < (mobile ? 26 : 46); i++) {
-    const a = rand() * Math.PI * 2, r = 2.0 + rand() * 2.8, h = (rand() - 0.5) * 6.4;
-    ring.push(nut([Math.cos(a) * r, 2.9 + h * 0.75, Math.sin(a) * r * 0.9 - 0.4], 0.13 + rand() * 0.12, { b: true, o: [0, 2.4, 0], s: (rand() - 0.5) * 1.6 }));
+  while (ring.length < 40) { // kernels pop out of the open jar and hang around it, never in front of it
+    const a = rand() * Math.PI * 2, d = 1.9 + rand() * 3.4, q = [Math.cos(a) * d, 1.2 + rand() * 4.6, Math.sin(a) * d * 0.8 - 0.8];
+    if (Math.abs(q[0]) < 1.7 && q[2] > -0.6) continue;
+    ring.push(nut(q, 0.13 + rand() * 0.12, { b: true, o: [0, 2.2, 0], s: (rand() - 0.5) * 1.6 }));
   }
   const heroKernels = swarm(kernelGeo, kernelMat, ring);
   heroKernels.castShadow = false; set1.add(heroShells, heroKernels);
-  const anchors = ['lid', 'core', 'label', 'glass'].map(k => { const o = new THREE.Object3D(); hero.userData[k].add(o); return o; });
+  // the splash that bursts out when the cap goes: same butter, wetter and smoother
+  const wet = coreMats[0].clone(); wet.roughnessMap = null; wet.roughness = 0.34; wet.clearcoat = 0.75; wet.clearcoatRoughness = 0.2; wet.normalScale.set(0.45, 0.45); wet.clearcoatNormalScale.set(0.12, 0.12); wet.envMapIntensity = 0.95; wet.side = THREE.DoubleSide;
+  const splash = new THREE.Mesh(new THREE.BufferGeometry(), wet); splash.castShadow = splash.receiveShadow = true; splash.frustumCulled = false; hero.add(splash);
+  // callouts all point at peanut butter: two on the splash, two on the band under the label
+  const anchors = [[-0.62, 3.35, 0.35], [0.66, 3.0, 0.4], [-0.6, 0.3, 0.77], [0.6, 0.3, 0.77]].map(a => { const o = new THREE.Object3D(); o.position.set(...a); hero.add(o); return o; });
 
   // ── SET 2: flavour carousel ───────────────────────────────────────────────
   const set2 = new THREE.Group(), wheel = new THREE.Group(), WR = 3.5; set2.position.x = X.car; wheel.position.z = -WR; set2.add(wheel); scene.add(set2);
@@ -245,7 +235,8 @@ export async function createScene({ canvas, callouts = [], onReady, reduced = fa
   {
     const slice = k => { const s = new THREE.Shape(); s.moveTo(-0.95 * k, -1.05 * k); s.quadraticCurveTo(-1.12 * k, -1.05 * k, -1.1 * k, -0.85 * k); s.lineTo(-1.06 * k, 0.32 * k); s.bezierCurveTo(-1.55 * k, 0.5 * k, -1.45 * k, 1.22 * k, -0.75 * k, 1.2 * k); s.lineTo(0.75 * k, 1.2 * k); s.bezierCurveTo(1.45 * k, 1.22 * k, 1.55 * k, 0.5 * k, 1.06 * k, 0.32 * k); s.lineTo(1.1 * k, -0.85 * k); s.quadraticCurveTo(1.12 * k, -1.05 * k, 0.95 * k, -1.05 * k); return s; };
     const ex = (k, d, b, col, rough, z, cc = 0) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(slice(k), { depth: d, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 5, curveSegments: 20 }), new THREE.MeshPhysicalMaterial({ color: col, roughness: rough, clearcoat: cc, clearcoatRoughness: 0.3 })); m.position.z = z; m.castShadow = m.receiveShadow = true; toast.add(m); return m; };
-    ex(1, 0.24, 0.07, '#a85f24', 0.85, 0); ex(0.93, 0.05, 0.03, '#f3cd92', 0.9, 0.3); ex(0.76, 0.05, 0.075, '#c5853f', 0.4, 0.38, 0.7);
+    ex(1, 0.24, 0.07, '#a85f24', 0.85, 0); ex(0.93, 0.05, 0.03, '#f3cd92', 0.9, 0.3); const spread = ex(0.76, 0.05, 0.075, '#c5853f', 0.4, 0.38, 0.7); spread.material = coreMats[0].clone();
+    for (const k of ['map', 'normalMap', 'roughnessMap', 'clearcoatNormalMap']) { const t = spread.material[k] = coreMats[0][k].clone(); t.repeat.set(0.5, 0.5); t.rotation = 0.5; t.needsUpdate = true; }
     const dark = new THREE.MeshPhysicalMaterial({ color: '#2c140a', roughness: 0.25, clearcoat: 1 });
     for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 18), dark); e.scale.set(1, 1.25, 0.6); e.position.set(s * 0.36, 0.34, 0.53); toast.add(e); const g = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshBasicMaterial({ color: '#fff' })); g.position.set(s * 0.36 + 0.05, 0.42, 0.62); toast.add(g); }
     const sm = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.062, 14, 40, Math.PI * 0.8), dark); sm.rotation.z = Math.PI * 1.1; sm.position.set(0, 0.06, 0.52); toast.add(sm);
@@ -262,7 +253,7 @@ export async function createScene({ canvas, callouts = [], onReady, reduced = fa
   const f = FLAVOURS, mix = (base, accent) => [new C(base), new C(accent)];
   let shots = [], wide = true;
   // phrase fills ~92% of the frame; heroX is the middle of the phrase relative to the jar
-  const heroK = () => clamp((camera.aspect * 5.45 * 0.95 - 1.5) / (wGO.userData.w + wNUTS.userData.w), 0.5, 1.15);
+  const heroK = () => clamp((Math.min(camera.aspect, 1.6) * 5.45 * 0.95 - 1.5) / (wGO.userData.w + wNUTS.userData.w), 0.5, 1.15);
   const heroX = () => (wNUTS.userData.w - wGO.userData.w) * heroK() / 2;
   function buildShots() {
     const L = wide; shots = [];
@@ -270,14 +261,10 @@ export async function createScene({ canvas, callouts = [], onReady, reduced = fa
     const purple = mix('#4d1590', '#ff6a1f'), orange = mix('#f2600f', '#5a1899');
     if (L) {
       add(T.hero, [heroX() * 0.75, 1.55, 10.4], [heroX(), 1.34, 0], [0, 1.3, 1], 0.9, purple);
-      add(T.close, [-1.9, 0.95, 4.5], [0.25, 1.25, 0], [-0.2, 1.2, 1], 1.7, purple);
-      add(T.open, [0.6, 3.1, 12.6], [0, 2.95, 0], [0, 2.9, 0.9], 0.8, orange);
-      add(T.hold, [-1.2, 3.6, 12.0], [0, 2.95, 0], [0, 2.9, 0.9], 0.9, orange);
+      for (const t of [T.open, T.hold]) add(t, [0, 4.3, 12.4], [0, 2.62, 0], [0, 2.2, 0.7], 0.9, orange);
     } else {
       add(T.hero, [0, 2.2, 14.4], [0, 1.88, 0], [0, 1.3, 1], 0.9, purple);
-      add(T.close, [-1.3, 1.0, 6.4], [0.1, 1.05, 0], [-0.1, 1.2, 1], 1.5, purple);
-      add(T.open, [0.6, 3.0, 22], [0, 2.0, 0], [0, 2.9, 0.9], 0.7, orange);
-      add(T.hold, [-1.2, 3.4, 21], [0, 2.0, 0], [0, 2.9, 0.9], 0.8, orange);
+      for (const t of [T.open, T.hold]) add(t, [0, 5.4, 17.2], [0, 1.95, 0], [0, 2.2, 0.7], 0.9, orange);
     }
     f.forEach((v, i) => add(T.fl + i * T.step, [X.car + (i % 2 ? 0.35 : -0.35) - (L ? 0.8 : 0), L ? 1.95 : 2.3, L ? 10.2 : 14.6], [X.car - (L ? 0.95 : 0), L ? 1.78 : 1.45, 0], [X.car, 1.4, 0.75], 0.95, mix(v.base, v.accent)));
     add(T.gym, [X.gym - (L ? 3.2 : 1.0), L ? 1.2 : 1.7, L ? 11.4 : 19], [X.gym - (L ? 1.25 : 0), L ? 1.75 : 1.5, 0], [X.gym, 1.5, 0.5], 0.85, mix('#17103f', '#ff6a1f'));
@@ -312,7 +299,7 @@ export async function createScene({ canvas, callouts = [], onReady, reduced = fa
   const lensU = { tC: { value: rt.texture }, tD: { value: rt.depthTexture }, near: { value: camera.near }, far: { value: camera.far }, focus: { value: 10 }, ap: { value: 1 }, res: { value: new THREE.Vector2(1, 1) }, time: { value: 0 } };
   const rt2 = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
   const lens = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms: lensU, depthTest: false, depthWrite: false, defines: { N: mobile ? 22 : 44 },
+    uniforms: lensU, depthTest: false, depthWrite: false, defines: { N: 72 },
     vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',
     fragmentShader: `varying vec2 u; uniform sampler2D tC,tD; uniform float near,far,focus,ap,time; uniform vec2 res;
       float zz(vec2 p){ float d=texture2D(tD,p).r*2.-1.; return 2.*near*far/(far+near-d*(far-near)); }
@@ -389,20 +376,20 @@ export async function createScene({ canvas, callouts = [], onReady, reduced = fa
     rimA.color.copy(bgU.c1.value).lerp(new C('#ff7a2a'), 0.35);
 
     if (set1.visible) {
-      const ex = ease(clamp((p - T.close - 0.12) / (T.open - T.close - 0.12))), q = 1 - Math.pow(1 - ex, 2), u = hero.userData;
-      const off = [0, 2.1, 4.3, 4.85]; [u.glass, u.label, u.core, u.lid].forEach((g, n) => { g.position.y = off[n] * q; g.rotation.y = q * ([0.4, 0.12, 0.2, 2.4][n] + (reduced ? 0 : Math.sin(time * 0.55 + n) * [0.2, 0.2, 0.25, 0.5][n])); });
-      slide.position.y = -3.72 * q; pivot.position.set(wide ? 0 : -0.95 * q, lerp(0, wide ? 2.95 : 2.75, q), 0);
-      pivot.rotation.z = lerp(0, wide ? -1.12 : -0.2, q); pivot.rotation.x = lerp(0, wide ? 0.16 : 0.5, q);
-      pivot.rotation.y = lerp(Math.sin(time * 0.5) * 0.07 * (reduced ? 0 : 1) + clamp(p / T.close) * -0.3, wide ? -0.5 : -0.15, q);
-      pivot.scale.setScalar(lerp(1, wide ? 0.92 : 0.86, q));
-      const out = ease(clamp((p - T.close * 0.9) / 0.5)); wGO.position.x = (wide ? -0.72 - wGO.userData.w * wGO.scale.x / 2 : -0.28) - out * 9; wNUTS.position.x = (wide ? 0.78 + wNUTS.userData.w * wNUTS.scale.x / 2 : 0.02) + out * 9;
-      wGO.visible = wNUTS.visible = out < 1; floor.visible = ex < 0.5;
+      const ex = ease(clamp((p - 0.38) / (T.open - 0.38))), out = ease(clamp((p - 0.16) / 0.55)), lid = hero.userData.lid;
+      pivot.rotation.set(0.2 * ex, Math.sin(time * 0.5) * 0.06 * (1 - ex) - 0.12 * ex, 0.03 * ex); pivot.position.set(0, 0.1 * ex, 0);
+      // unscrew, lift, then tip back so the inside of the jar is in full view
+      const up = ease(clamp(ex * 1.7)), tip = ease(clamp(ex * 1.5 - 0.35)), mid = 2.35;
+      lid.rotation.set(-0.55 * tip, 2.6 * ex, (wide ? -0.7 : -0.5) * tip, 'ZXY');
+      lid.position.set(0, -mid, 0).applyEuler(lid.rotation); lid.position.x += (wide ? 2.7 : 1.05) * tip; lid.position.y += mid + 0.7 * up + (wide ? 1.35 : 2.05) * tip; lid.position.z -= (wide ? 1.3 : 1.9) * tip;
+      // the cap clears the rim, then the butter follows it out
+      const g0 = clamp((p - 0.62) / (T.open - 0.62)), grow = 1 - Math.pow(1 - g0, 2.4), body = hero.userData.core.children[1];
+      splash.visible = grow > 0.01; body.visible = !splash.visible;
+      if (splash.visible && splash.userData.k !== p) { splash.userData.k = p; splash.geometry.dispose(); splash.geometry = splashGeometry(grow, clamp(p - T.open, 0, 1) * 2); }
+      wGO.position.x = (wide ? -0.72 - wGO.userData.w * wGO.scale.x / 2 : -0.28) - out * 9; wNUTS.position.x = (wide ? 0.78 + wNUTS.userData.w * wNUTS.scale.x / 2 : 0.02) + out * 9;
+      wGO.visible = wNUTS.visible = out < 1; floor.material.opacity = 0.55 * (1 - 0.55 * ex);
       pose(heroShells, reduced ? 0 : time, 1); pose(heroKernels, reduced ? 0 : time, ex); heroKernels.visible = ex > 0.01;
-      anchors[0].position.set(0.62, 2.4, 0.72); anchors[1].position.set(0, 1.6, 0.96); anchors[2].position.set(0, 0.62, 1.02); anchors[3].position.set(0, 0.3, 1);
-      scene.updateMatrixWorld();
-      const on = clamp((ex - 0.82) / 0.18) * (1 - clamp((p - T.hold - 0.12) / 0.2)), w = canvas.clientWidth, h = canvas.clientHeight;
-      callouts.forEach((el, n) => { anchors[n].getWorldPosition(v).project(camera); el.style.opacity = on; el.style.transform = `translate(${((v.x * 0.5 + 0.5) * w).toFixed(1)}px,${((-v.y * 0.5 + 0.5) * h).toFixed(1)}px)`; });
-    } else { floor.visible = true; callouts.forEach(el => { el.style.opacity = 0; }); }
+    } else floor.material.opacity = 0.55;
 
     if (set2.visible) {
       const s = clamp((p - T.fl) / T.step, 0, 4), b = Math.floor(s), r = b + ease(clamp((s - b - 0.18) / 0.64));
@@ -419,8 +406,8 @@ export async function createScene({ canvas, callouts = [], onReady, reduced = fa
     renderer.setRenderTarget(null); renderer.render(gradeScene, lensCam);
   }
 
-  resize(); addEventListener('resize', resize);
-  renderer.compile(scene, camera);
-  onReady && onReady();
-  return { render, resize, quality: v => { q = v; resize(); } };
+  resize();
+  // where each callout lands in the frame, as fractions of its width and height
+  const points = () => { render(T.open, 0); scene.updateMatrixWorld(); return anchors.map(a => { a.getWorldPosition(v).project(camera); return [+(v.x * 0.5 + 0.5).toFixed(4), +(-v.y * 0.5 + 0.5).toFixed(4)]; }); };
+  return { render, resize, points };
 }

@@ -27,7 +27,7 @@ const faqs = [
   {
     id: "f6",
     q: "Is NUTYBLISS certified?",
-    a: "Our peanuts are non-GMO and sourced from select farms with responsible practices. We are PSQCA certified and our facility follows GMP standards. Our kitchen is fully licensed and inspected."
+    a: "Our peanuts are non-GMO and sourced from select farms with responsible practices. Our facility follows GMP standards. Our kitchen is fully licensed and inspected."
   },
   {
     id: "f7",
