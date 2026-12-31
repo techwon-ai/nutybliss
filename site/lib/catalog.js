@@ -7,8 +7,8 @@ const TOKEN = process.env.BLOB_READ_WRITE_TOKEN || '';
 const enabled = Boolean(TOKEN);
 
 const DEFAULT_THEME = {
-  purple: '#5b2a8a',
-  orange: '#f57e2a',
+  purple: '#4d1590',
+  orange: '#f2600f',
   promoText: "Free delivery above Rs. 1,999  |  Pakistan's cleanest peanut butter  |  Use code NUTY10 for 10% off",
   heroTagline: 'Spoonfuls of pure peanut joy',
   announcementOn: true

@@ -2,13 +2,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Fredoka:wght@400;500;600;700&display=swap');
 
 :root {
-  --bg:      #f7d9b8;
-  --bg-2:    #fbe4cb;
-  --paper:   #fff5e6;
-  --ink:     #2a1608;
+  --bg:      #fff1d9;
+  --bg-2:    #ffe3b0;
+  --paper:   #fffaf0;
+  --ink:     #2a1207;
   --ink-soft:#6b3e1e;
-  --purple:  #5b2a8a;
-  --orange:  #f57e2a;
+  --purple:  #4d1590;
+  --orange:  #f2600f;
   --tomato:  #d83a26;
   --leaf:    #2f7a3a;
   --honey:   #e8b62a;
@@ -47,9 +47,9 @@ h1, h2, h3, h4 { font-family: 'Bagel Fat One', 'Fredoka', cursive; font-weight: 
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--bg);
-  border-bottom: 3px solid var(--ink);
-  padding: 14px 32px;
+  background: #3c0d70;
+  color: #fff1d9;
+  padding: 12px clamp(16px, 4vw, 44px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -89,13 +89,12 @@ h1, h2, h3, h4 { font-family: 'Bagel Fat One', 'Fredoka', cursive; font-weight: 
   transition: color 0.15s, border-color 0.15s;
 }
 .nav-links a:hover,
-.nav-links a.active { color: var(--orange); border-color: var(--orange); }
+.nav-links a.active { color: #ffb81f; border-color: #ffb81f; }
 .nav-right { display: flex; align-items: center; gap: 12px; }
 .nav-cart {
   position: relative;
-  border: 2.5px solid var(--ink);
-  background: var(--purple);
-  color: #fff;
+  background: #ffb81f;
+  color: #2a1207;
   padding: 10px 18px;
   border-radius: 999px;
   font-family: 'Fredoka', sans-serif;
@@ -103,14 +102,13 @@ h1, h2, h3, h4 { font-family: 'Bagel Fat One', 'Fredoka', cursive; font-weight: 
   font-weight: 700;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  box-shadow: 3px 3px 0 var(--ink);
   transition: all 0.15s;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-.nav-cart:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+.nav-cart:hover { background: #ffc94d; }
 .cart-count {
   background: var(--orange);
   color: #fff;
@@ -287,11 +285,11 @@ h1, h2, h3, h4 { font-family: 'Bagel Fat One', 'Fredoka', cursive; font-weight: 
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* ─── FOOTER ─── */
-.footer { background: var(--ink); color: var(--bg); padding: 0; }
+.footer { background: var(--ink); color: var(--bg); padding: 0; position: relative; }
+.footer-nutty { position: absolute; left: clamp(12px, 4vw, 60px); top: -58px; width: 132px; height: auto; pointer-events: none; }
+@media (max-width: 1240px) { .footer-nutty { position: static; display: block; width: 110px; margin: -52px 0 -8px; } }
 .footer-top {
   background: var(--purple);
-  border-top: 3px solid var(--ink);
-  border-bottom: 3px solid var(--ink);
   padding: 20px 32px;
   display: flex;
   flex-wrap: wrap;
@@ -427,8 +425,12 @@ textarea.form-input { resize: vertical; min-height: 120px; }
 .tag-leaf   { background: var(--leaf); color: #fff; }
 
 /* ─── RESPONSIVE ─── */
+.nav-menu { display: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #fff1d9; color: #2a1207; font-size: 14px; font-weight: 700; }
 @media (max-width: 900px) {
+  .nav-menu { display: block; }
   .nav-links { display: none; }
+  .nav-links.open { display: flex; flex-direction: column; gap: 0; position: absolute; top: 100%; left: 0; right: 0; background: #3c0d70; color: #fff1d9; padding: 8px 24px 18px; }
+  .nav-links.open a { padding: 13px 0; font-size: 18px; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) {

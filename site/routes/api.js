@@ -85,6 +85,23 @@ router.post('/cart/bundle', async (req, res) => {
   res.json({ success: true, data: cart, ...cartTotals(cart) });
 });
 
+// Build-your-own bundle: any 3 to 12 jars; the discount grows with the number of jars.
+const BUNDLE_TIERS = [{ jars: 3, off: 8 }, { jars: 4, off: 10 }, { jars: 6, off: 12 }];
+const bundleOff = n => BUNDLE_TIERS.reduce((o, t) => (n >= t.jars ? t.off : o), 0);
+router.get('/bundle-tiers', (_req, res) => res.json({ success: true, data: BUNDLE_TIERS }));
+router.post('/cart/custom-bundle', async (req, res) => {
+  const ids = Array.isArray(req.body.productIds) ? req.body.productIds : [];
+  if (ids.length < 3 || ids.length > 12) return res.status(400).json({ success: false, message: 'Pick between 3 and 12 jars.' });
+  const products = await catalog.getProducts();
+  const jars = ids.map(id => products.find(p => p.id === id));
+  if (jars.some(j => !j || j.inStock === false)) return res.status(400).json({ success: false, message: 'One of those jars is not available.' });
+  const full = jars.reduce((s, j) => s + j.price, 0);
+  const price = Math.round(full * (100 - bundleOff(ids.length)) / 100);
+  const cart = getCart(req);
+  cart.push({ cartItemId: uuidv4(), bundleId: 'custom-' + uuidv4().slice(0, 8), isBundle: true, name: 'My own bundle', size: ids.length + ' jars', price, originalPrice: full, flavor: jars[0].flavor, items: jars.map(j => j.name + ' ' + j.size), qty: 1 });
+  res.json({ success: true, data: cart, ...cartTotals(cart) });
+});
+
 router.put('/cart/:cartItemId', (req, res) => {
   const cart = getCart(req);
   const item = cart.find(i => i.cartItemId === req.params.cartItemId);
@@ -111,7 +128,10 @@ router.post('/orders', async (req, res) => {
   const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const shipping = total >= 1999 ? 0 : 150;
   const order = { orderId: 'NB' + Date.now(), items: [...cart], subtotal: total, shipping, total: total + shipping, customer: { name, email, phone, address, pincode, city, state }, status: 'confirmed', method: 'cod', placedAt: new Date().toISOString() };
-  try { await orderStore.saveOrder(order); } catch (_) {}
+  // Only confirm an order that is actually stored. The cart is kept so the customer can retry.
+  let saved = false;
+  try { saved = await orderStore.saveOrder(order); } catch (e) { console.error('[orders] save failed', e.message); }
+  if (!saved && process.env.VERCEL) return res.status(503).json({ success: false, message: "We couldn't save your order just now, so nothing has been placed. Your cart is safe. Please try again in a few minutes." });
   req.session.cart = [];
   res.json({ success: true, data: order, message: 'Order placed successfully!' });
 });
@@ -136,8 +156,8 @@ router.post('/newsletter', async (req, res) => {
   try {
     const subs = await catalog.getSubscribers();
     if (!subs.find(s => s.email === email)) { subs.unshift({ email, date: new Date().toISOString() }); await catalog.setSubscribers(subs); }
-  } catch (_) {}
-  res.json({ success: true, message: "You're in! Expect pure peanut joy in your inbox." });
+  } catch (e) { console.error('[newsletter] save failed', e.message); return res.status(503).json({ success: false, message: "That didn't save. Please try again in a few minutes." }); }
+  res.json({ success: true, message: "You're on the list." });
 });
 router.post('/contact', async (req, res) => {
   const { name, email, phone, city, subject, message } = req.body;
@@ -146,7 +166,7 @@ router.post('/contact', async (req, res) => {
     const msgs = await catalog.getMessages();
     msgs.unshift({ id: uuidv4().slice(0, 8), name, email, phone: phone || '', city: city || '', subject: subject || '', message, date: new Date().toISOString(), read: false });
     await catalog.setMessages(msgs);
-  } catch (_) {}
+  } catch (e) { console.error('[contact] save failed', e.message); return res.status(503).json({ success: false, message: "Your message didn't send. Please try again in a few minutes." }); }
   res.json({ success: true, message: "Got it! We'll get back to you within 24 hours." });
 });
 

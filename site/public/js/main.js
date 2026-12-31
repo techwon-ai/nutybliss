@@ -196,8 +196,9 @@ function renderNav() {
       <a href="/index.html" class="nav-logo">
         <img src="/images/logo.webp" alt="NUTYBLISS" style="height:44px;width:auto;object-fit:contain;" />
       </a>
-      <div class="nav-links">
+      <div class="nav-links" id="nav-links">
         <a href="/shop.html">Shop</a>
+        <a href="/bundles.html">Bundles</a>
         <a href="/story.html">Story</a>
         <a href="/faq.html">FAQ</a>
         <a href="/reviews.html">Reviews</a>
@@ -205,8 +206,9 @@ function renderNav() {
       </div>
       <div class="nav-right">
         <a href="/cart.html" class="nav-cart">
-          🛒 Cart <span class="cart-count"></span>
+          Cart <span class="cart-count"></span>
         </a>
+        <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-links" onclick="const o=document.getElementById('nav-links').classList.toggle('open');this.setAttribute('aria-expanded',o)">Menu</button>
       </div>
     </nav>`;
 }
@@ -216,6 +218,7 @@ function renderFooter() {
   return `
     <footer class="footer">
       <div class="footer-top">
+        <img class="footer-nutty" src="/images/mascot.webp" alt="" width="900" height="900" loading="lazy" />
         ${['No Palm Oil','No Added Sugar','High Protein','Non-GMO','PSQCA Certified'].map(t=>`<div class="footer-badge-item"><div class="footer-badge-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div> ${t}</div>`).join('')}
       </div>
       <div class="footer-main">
@@ -259,7 +262,6 @@ function renderFooter() {
             </div>
             <div style="margin-top:14px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--orange);margin-bottom:8px;">Accepted Payments</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <span style="background:rgba(245,234,208,0.08);border:1px solid rgba(245,234,208,0.25);color:var(--bg);padding:4px 9px;border-radius:5px;font-size:11px;">UPI</span>
               <span style="background:rgba(245,234,208,0.08);border:1px solid rgba(245,234,208,0.25);color:var(--bg);padding:4px 9px;border-radius:5px;font-size:11px;">Visa</span>
               <span style="background:rgba(245,234,208,0.08);border:1px solid rgba(245,234,208,0.25);color:var(--bg);padding:4px 9px;border-radius:5px;font-size:11px;">Mastercard</span>
               <span style="background:rgba(245,234,208,0.08);border:1px solid rgba(245,234,208,0.25);color:var(--bg);padding:4px 9px;border-radius:5px;font-size:11px;">COD</span>
