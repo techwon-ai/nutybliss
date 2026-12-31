@@ -233,6 +233,10 @@ function renderFooter() {
               <a href="${NB_SOCIAL.youtube}" target="_blank" rel="noopener" class="footer-social" aria-label="YouTube"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.12-2.12C19.5 3.56 12 3.56 12 3.56s-7.5 0-9.38.52A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.12 2.12c1.88.52 9.38.52 9.38.52s7.5 0 9.38-.52a3 3 0 0 0 2.12-2.12A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg></a>
               <a href="${NB_SOCIAL.whatsapp}" target="_blank" rel="noopener" class="footer-social" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M.06 24l1.68-6.15a11.86 11.86 0 0 1-1.6-5.95C.14 5.34 5.5 0 12.08 0a11.82 11.82 0 0 1 8.42 3.5 11.75 11.75 0 0 1 3.48 8.4c0 6.56-5.37 11.9-11.95 11.9a12 12 0 0 1-5.72-1.46L.06 24Zm6.54-3.8c1.67.99 3.27 1.58 5.48 1.58 5.47 0 9.93-4.44 9.93-9.9a9.84 9.84 0 0 0-2.9-7 9.78 9.78 0 0 0-7-2.9c-5.48 0-9.94 4.44-9.94 9.9 0 2.1.61 3.67 1.65 5.32l-.99 3.62 3.76-.98Zm10.98-5.4c-.07-.12-.27-.2-.57-.35-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.28.17-1.4Z"/></svg></a>
             </div>
+            <div class="footer-app">
+              <button type="button" id="nb-install"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>Install app</button>
+              <p id="nb-install-tip" role="status" hidden></p>
+            </div>
           </div>
           <div>
             <h4>Shop</h4>
@@ -332,33 +336,22 @@ document.addEventListener('DOMContentLoaded', () => {
   if(document.readyState!=='loading'){setTimeout(run,0);}else{document.addEventListener('DOMContentLoaded',function(){setTimeout(run,0);});}
 })();
 
-/* ---- NUTYBLISS "Install App" button (PWA) ---- */
-(function(){
-  var deferred=null;
-  var standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-  if(standalone)return; // already installed
-  function makeBtn(){
-    if(document.getElementById('nb-install'))return document.getElementById('nb-install');
-    var b=document.createElement('button');
-    b.id='nb-install';
-    b.type='button';
-    b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg><span>Install app</span>';
-    b.style.cssText='position:fixed;left:18px;bottom:18px;z-index:9998;display:none;align-items:center;gap:8px;background:#fff;color:#1f2937;border:1px solid #e5e7eb;border-radius:12px;padding:10px 15px;font-family:inherit;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(17,24,39,.14);cursor:pointer;-webkit-font-smoothing:antialiased';
-    document.body.appendChild(b);
-    return b;
-  }
-  window.addEventListener('beforeinstallprompt',function(e){
-    e.preventDefault();deferred=e;
-    var b=makeBtn();b.style.display='inline-flex';
-    b.onclick=function(){ if(!deferred)return; deferred.prompt(); deferred.userChoice.finally(function(){deferred=null;b.style.display='none';}); };
-  });
-  window.addEventListener('appinstalled',function(){var b=document.getElementById('nb-install');if(b)b.style.display='none';});
-  // iOS Safari has no beforeinstallprompt — show a tap-to-install hint button
-  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
-  if(isIOS){
-    document.addEventListener('DOMContentLoaded',function(){
-      var b=makeBtn();b.style.display='inline-flex';
-      b.onclick=function(){ alert('To install NUTYBLISS:\n\n1. Tap the Share button (□↑) at the bottom\n2. Scroll down and tap "Add to Home Screen"\n3. Tap "Add"'); };
+/* ---- "Install app" button, in the footer of every page ---- */
+(function () {
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var offer = null; // the browser's own install prompt, when it has one
+  var btn = function () { return document.getElementById('nb-install'); };
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; });
+  window.addEventListener('appinstalled', function () { var b = btn(); if (b) b.parentNode.hidden = true; });
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = btn(); if (!b) return;
+    if (standalone) { b.parentNode.hidden = true; return; } // already running as the app
+    b.addEventListener('click', function () {
+      if (offer) { var o = offer; offer = null; o.prompt(); return; }
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var tip = document.getElementById('nb-install-tip');
+      tip.textContent = ios ? 'In Safari, tap Share, then "Add to Home Screen".' : 'Open your browser menu, then choose "Install app" or "Add to Home screen".';
+      tip.hidden = false;
     });
-  }
+  });
 })();

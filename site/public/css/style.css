@@ -340,6 +340,10 @@ h1, h2, h3, h4 { font-family: 'Bagel Fat One', 'Fredoka', cursive; font-weight: 
   transition: all 0.15s;
 }
 .footer-social:hover { background: var(--orange); color: var(--ink); }
+.footer-app { margin-top: 20px; }
+.footer-app button { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #ffb81f; color: #2a1207; font-size: 15px; font-weight: 700; }
+.footer-app button:hover { background: #ffc94d; }
+.footer-app p { margin: 10px 0 0; max-width: 260px; font-size: 14px; font-weight: 500; line-height: 1.45; }
 .footer-base {
   max-width: 1300px; margin: 28px auto 0; padding: 18px 0 0;
   border-top: 1px solid rgba(245,234,208,0.18);
