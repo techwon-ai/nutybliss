@@ -44,7 +44,7 @@ body.film-page{background:var(--plum);color:var(--cocoa);overflow-x:clip}
 .call.on{opacity:1}
 .call::before{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 4px rgba(42,18,7,.35)}
 .call i{position:absolute;top:-1px;height:2px;width:var(--l);background:var(--cream)}
-.call span{position:absolute;top:-15px;width:max-content;max-width:190px;font-size:16px;font-weight:500;line-height:1.3;text-shadow:0 1px 12px rgba(60,10,0,.75)}
+.call span{position:absolute;top:-15px;width:max-content;max-width:240px;font-size:16px;font-weight:500;line-height:1.3;text-shadow:0 1px 12px rgba(60,10,0,.75)}
 .call.right i{left:0}.call.right span{left:calc(var(--l) + 12px)}
 .call.left i{right:0}.call.left span{right:calc(var(--l) + 12px);text-align:right}
 .call b{display:block;white-space:nowrap;font-family:'Bagel Fat One',cursive;font-weight:400;font-size:clamp(23px,2vw,30px);line-height:1.05}
