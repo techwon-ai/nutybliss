@@ -1,19 +1,22 @@
-const SUPA_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
-const SUPA_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_ANON_KEY || '';
-const enabled = Boolean(SUPA_URL && SUPA_KEY);
-function headers(extra){return Object.assign({apikey:SUPA_KEY,Authorization:`Bearer ${SUPA_KEY}`,'Content-Type':'application/json'},extra||{});}
-async function saveOrder(order){
-  if(!enabled) return false;
-  const c=order.customer||{};
-  const row={order_id:order.orderId,status:order.status||'pending',method:order.method||'cod',name:c.name,email:c.email,phone:c.phone,address:c.address,city:c.city,state:c.state,pincode:c.pincode,items:order.items||[],subtotal:order.subtotal||0,shipping:order.shipping||0,total:order.total||0};
-  try{const r=await fetch(`${SUPA_URL}/rest/v1/orders?on_conflict=order_id`,{method:'POST',headers:headers({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(row)});if(!r.ok)console.error('[supabase] saveOrder',r.status,await r.text().catch(()=>''));return r.ok;}catch(e){console.error('[supabase] saveOrder',e.message);return false;}
+const db = require('./db');
+const COLS = ['order_id', 'status', 'method', 'name', 'email', 'phone', 'address', 'city', 'state', 'pincode', 'items', 'subtotal', 'discount', 'coupon', 'shipping', 'total', 'tracker'];
+const SAVE = `INSERT INTO orders (${COLS}) VALUES (${COLS.map((_, i) => '$' + (i + 1))})
+  ON CONFLICT (order_id) DO UPDATE SET status = EXCLUDED.status, tracker = COALESCE(EXCLUDED.tracker, orders.tracker)`;
+
+// true only when the order is really stored
+async function saveOrder(o) {
+  const c = o.customer || {};
+  try {
+    await db.query(SAVE, [o.orderId, o.status || 'pending', o.method || 'cod', c.name, c.email, c.phone, c.address, c.city, c.state, c.pincode, JSON.stringify(o.items || []), o.subtotal || 0, o.discount || 0, o.coupon || null, o.shipping || 0, o.total || 0, o.tracker || null]);
+    return true;
+  } catch (e) { console.error('[orders] save', o.orderId, e.message); return false; }
 }
-async function getOrder(orderId){
-  if(!enabled) return null;
-  try{const r=await fetch(`${SUPA_URL}/rest/v1/orders?order_id=eq.${encodeURIComponent(orderId)}&select=*`,{headers:headers()});if(!r.ok)return null;const rows=await r.json();return rows[0]||null;}catch{return null;}
+async function getOrder(id) {
+  try {
+    const [r] = await db.query('SELECT * FROM orders WHERE order_id = $1', [id]); if (!r) return null;
+    const { name, email, phone, address, city, state, pincode } = r;
+    return { orderId: r.order_id, status: r.status, method: r.method, tracker: r.tracker, items: r.items, subtotal: r.subtotal, discount: r.discount, coupon: r.coupon, shipping: r.shipping, total: r.total, createdAt: r.created_at, customer: { name, email, phone, address, city, state, pincode } };
+  } catch (e) { console.error('[orders] get', e.message); return null; }
 }
-async function listOrders(limit=200){
-  if(!enabled) return [];
-  try{const r=await fetch(`${SUPA_URL}/rest/v1/orders?select=*&order=created_at.desc&limit=${limit}`,{headers:headers()});if(!r.ok){console.error('[supabase] listOrders',r.status);return [];}return r.json();}catch(e){console.error('[supabase] listOrders',e.message);return [];}
-}
-module.exports={enabled,saveOrder,getOrder,listOrders};
+const listOrders = (limit = 200) => db.query('SELECT * FROM orders ORDER BY created_at DESC LIMIT $1', [limit]).catch(e => { console.error('[orders] list', e.message); return []; });
+module.exports = { enabled: db.enabled, healthy: db.healthy, saveOrder, getOrder, listOrders };

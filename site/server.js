@@ -6,6 +6,8 @@ const path = require('path');
 const apiRoutes = require('./routes/api');
 const paymentRoutes = require('./routes/payment');
 const app = express();
+// Signs the cart cookie. Without SESSION_SECRET it is derived from the private settings, never a value printed in this repo.
+const SESSION_KEY = process.env.SESSION_SECRET || require('crypto').createHash('sha256').update(['nutybliss', process.env.SAFEPAY_SECRET, process.env.ADMIN_PASSWORD, process.env.DATABASE_URL].join('|')).digest('hex');
 const PORT = process.env.PORT || 3000;
 app.use(cors({ origin: true, credentials: true }));
 app.use(bodyParser.json({ verify: (req, _res, buf) => { req.rawBody = buf; } }));
@@ -13,7 +15,7 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.set('trust proxy', 1);
 app.use(cookieSession({
   name: 'nutybliss_sess',
-  keys: [process.env.SESSION_SECRET || 'nutybliss-peanut-joy-2024'],
+  keys: [SESSION_KEY],
   maxAge: 7 * 24 * 60 * 60 * 1000,
   httpOnly: true, sameSite: 'lax', secure: Boolean(process.env.VERCEL)
 }));

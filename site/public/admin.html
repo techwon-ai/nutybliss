@@ -155,7 +155,7 @@ function table(head,rows,cols){return `<div class="tbl__wrap"><table class="tbl"
 
 /* ---------- views ---------- */
 const V={};
-V.dashboard=()=>{const os=orders();const rev=os.reduce((s,o)=>s+o.total,0);const pend=os.filter(o=>!['confirmed','delivered'].includes(o.status)).length;const note=D._db?'<span class="pill pill--ok">Orders: Supabase connected</span>':'<span class="pill pill--warn">Orders DB not connected</span>';const note2=D._blob?'<span class="pill pill--ok">Catalog: Blob storage live</span>':'<span class="pill pill--bad">Catalog storage off — edits won\'t save</span>';
+V.dashboard=()=>{const os=orders();const rev=os.reduce((s,o)=>s+o.total,0);const pend=os.filter(o=>!['confirmed','delivered'].includes(o.status)).length;const note=D._db?'<span class="pill pill--ok">Orders database connected</span>':'<span class="pill pill--warn">Orders database offline: orders can\'t be saved</span>';const note2=D._blob?'<span class="pill pill--ok">Admin edits are saved</span>':'<span class="pill pill--bad">Admin edits won\'t save</span>';
  const tf={};os.forEach(o=>(o.items||[]).forEach(i=>{tf[i.name||'?']=(tf[i.name||'?']||0)+(i.qty||1)}));const top=Object.entries(tf).sort((a,b)=>b[1]-a[1]).slice(0,5);
  return `<div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">${note} ${note2}</div>
  <div class="cards4">

@@ -268,10 +268,7 @@ src="https://www.facebook.com/tr?id=1159321713757067&ev=PageView&noscript=1"
 const FREE_SHIP = 1999;
 const SHIP_FEE  = 150;
 let cartData    = [];
-let discount    = 0;
-let couponCode  = '';
-
-const VALID_COUPONS = { 'NUTY10': 10, 'WELCOME15': 15, 'BLISS20': 20, 'PAKISTAN10': 10 };
+let coupon      = null; // { code, type, value } once the server accepts it
 
 async function loadCart() {
   const layout = document.getElementById('cart-layout');
@@ -299,7 +296,7 @@ async function loadCart() {
 function renderCart(items) {
   const subtotal  = items.reduce((s, i) => s + i.price * i.qty, 0);
   const shipping  = subtotal >= FREE_SHIP ? 0 : SHIP_FEE;
-  const discAmt   = Math.round(subtotal * discount / 100);
+  const discAmt   = !coupon ? 0 : Math.min(subtotal, coupon.type === 'flat' ? coupon.value : Math.round(subtotal * coupon.value / 100));
   const total     = subtotal - discAmt + shipping;
   const shipPct   = Math.min(100, Math.round(subtotal / FREE_SHIP * 100));
 
@@ -345,7 +342,7 @@ function renderCart(items) {
             </div>
           </div>
           <div class="coupon-row">
-            <input class="coupon-input" id="coupon-input" placeholder="Coupon code" value="${couponCode}" />
+            <input class="coupon-input" id="coupon-input" placeholder="Coupon code" value="${coupon ? coupon.code : ''}" />
             <button class="coupon-btn" onclick="applyCoupon()">Apply</button>
           </div>
           <div id="coupon-msg" class="coupon-msg"></div>
@@ -354,7 +351,7 @@ function renderCart(items) {
             <span class="summary-val">${formatPrice(subtotal)}</span>
           </div>
           ${discAmt ? `<div class="summary-row">
-            <span class="summary-label">Discount (${discount}%)</span>
+            <span class="summary-label">Discount (${coupon.code})</span>
             <span class="summary-val" style="color:var(--leaf);">−${formatPrice(discAmt)}</span>
           </div>` : ''}
           <div class="summary-row">
@@ -396,17 +393,17 @@ async function clearCart() {
   refreshCartBadge();
 }
 
-function applyCoupon() {
-  const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+async function applyCoupon() {
+  const code = document.getElementById('coupon-input').value.trim();
+  if (!code) return;
+  let ok = false, text = "Couldn't check that code. Please try again.";
+  try {
+    const r = await (await fetch('/api/coupon?code=' + encodeURIComponent(code))).json();
+    ok = r.success; coupon = ok ? r.data : null; text = ok ? `${coupon.code} applied` : r.message;
+  } catch (_) {}
+  renderCart(cartData);
   const msgEl = document.getElementById('coupon-msg');
-  if (VALID_COUPONS[code]) {
-    discount   = VALID_COUPONS[code];
-    couponCode = code;
-    msgEl.innerHTML = `<span class="coupon-ok">✓ Code applied — ${discount}% off!</span>`;
-    renderCart(cartData);
-  } else {
-    msgEl.innerHTML = `<span class="coupon-err">✗ Invalid code. Try NUTY10</span>`;
-  }
+  msgEl.className = 'coupon-msg ' + (ok ? 'coupon-ok' : 'coupon-err'); msgEl.textContent = text;
 }
 
 // Payment method toggle
@@ -459,7 +456,8 @@ document.getElementById('checkout-form').addEventListener('submit', async e => {
     address: document.getElementById('c-address').value,
     city:    document.getElementById('c-city').value,
     state:   document.getElementById('c-state').value,
-    pincode: document.getElementById('c-pincode').value
+    pincode: document.getElementById('c-pincode').value,
+    coupon:  coupon ? coupon.code : ''
   };
   btn.disabled = true;
   try {
