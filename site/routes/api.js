@@ -11,6 +11,7 @@ function admin(req, res, next) {
   const pass = req.get('x-admin-key') || req.query.key || '';
   const expected = process.env.ADMIN_PASSWORD || '';
   if (!expected || pass !== expected) return res.status(401).json({ success: false, message: 'Unauthorized' });
+  catalog.fresh(); // admins always work on the latest saved data
   next();
 }
 const genId = (slug) => (slug || 'item') + '-' + uuidv4().slice(0, 6);
@@ -154,6 +155,7 @@ router.post('/newsletter', async (req, res) => {
   const { email } = req.body;
   if (!email || !email.includes('@')) return res.status(400).json({ success: false, message: 'Valid email required' });
   try {
+    catalog.fresh();
     const subs = await catalog.getSubscribers();
     if (!subs.find(s => s.email === email)) { subs.unshift({ email, date: new Date().toISOString() }); await catalog.setSubscribers(subs); }
   } catch (e) { console.error('[newsletter] save failed', e.message); return res.status(503).json({ success: false, message: "That didn't save. Please try again in a few minutes." }); }
@@ -163,6 +165,7 @@ router.post('/contact', async (req, res) => {
   const { name, email, phone, city, subject, message } = req.body;
   if (!name || !email || !message) return res.status(400).json({ success: false, message: 'Name, email and message are required' });
   try {
+    catalog.fresh();
     const msgs = await catalog.getMessages();
     msgs.unshift({ id: uuidv4().slice(0, 8), name, email, phone: phone || '', city: city || '', subject: subject || '', message, date: new Date().toISOString(), read: false });
     await catalog.setMessages(msgs);
