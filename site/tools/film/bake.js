@@ -2,14 +2,14 @@
 //   node tools/film/bake.js            all frames, both shapes
 //   node tools/film/bake.js points     only refresh where the callouts point
 //   node tools/film/bake.js test 0,1.2 a few timeline positions into ./film-test
-// Needs playwright. Output: public/film/v1/{l,p}/NNN.webp (moving frames),
-// public/film/v1/{l,p}-stop/N.webp (sharp frames for the nine resting points), film.json.
+// Needs playwright. Output: public/film/v2/{l,p}/NNN.webp (moving frames),
+// public/film/v2/{l,p}-stop/N.webp (sharp frames for the nine resting points), film.json.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = __dirname, TYPES = { '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.html': 'text/html' };
-const SHAPES = { l: { w: 1600, h: 800, mw: 1280, mq: 0.62, sw: 1600, sq: 0.84, share: 1 }, p: { w: 720, h: 1440, mw: 520, mq: 0.6, sw: 720, sq: 0.82, share: 0.7 } };
+const SHAPES = { l: { w: 1600, h: 800, mw: 1120, mq: 0.56, sw: 1600, sq: 0.84, share: 1 }, p: { w: 720, h: 1440, mw: 480, mq: 0.56, sw: 720, sq: 0.82, share: 0.7 } };
 const serve = () => new Promise(ok => { const s = http.createServer((q, r) => { const f = path.join(ROOT, path.normalize(q.url.split('?')[0]).replace(/^(\.\.[/\\])+/, '')); if (q.url === '/') { r.setHeader('content-type', 'text/html'); return r.end('<!doctype html><body style="margin:0"><canvas id="c"></canvas>'); } fs.readFile(f, (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPES[path.extname(f)] || 'application/octet-stream'); r.end(d); }); }).listen(0, () => ok(s)); });
 // more frames where the camera moves most
-const plan = (T, share) => { const stops = [T.hero, T.open, ...[0, 1, 2, 3, 4].map(i => T.fl + i * T.step), T.gym, T.kids], legs = [[T.hero, T.open, 22], [T.open, T.hold, 2], [T.hold, T.fl, 12], ...[0, 1, 2, 3].map(i => [T.fl + i * T.step, T.fl + (i + 1) * T.step, 10]), [T.fl + 4 * T.step, T.gym, 12], [T.gym, T.kids, 12], [T.kids, T.end, 2]]; const t = [T.hero]; legs.forEach(([a, b, n]) => { const k = Math.max(2, Math.round(n * share)); for (let i = 1; i <= k; i++) t.push(+(a + (b - a) * i / k).toFixed(4)); }); return { stops, t }; };
+const plan = (T, share) => { const stops = [T.hero, T.open, ...[0, 1, 2, 3, 4].map(i => T.fl + i * T.step), T.gym, T.kids], legs = [[T.hero, T.open, 42], [T.open, T.hold, 4], [T.hold, T.fl, 22], ...[0, 1, 2, 3].map(i => [T.fl + i * T.step, T.fl + (i + 1) * T.step, 19]), [T.fl + 4 * T.step, T.gym, 22], [T.gym, T.kids, 22], [T.kids, T.end, 5]]; const t = [T.hero]; legs.forEach(([a, b, n]) => { const k = Math.max(2, Math.round(n * share)); for (let i = 1; i <= k; i++) t.push(+(a + (b - a) * i / k).toFixed(4)); }); return { stops, t }; };
 async function open(port, sh) {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: sh.w, height: sh.h } });
   p.on('pageerror', e => console.error('page error', e.message)); await p.goto(`http://127.0.0.1:${port}/`);
@@ -20,7 +20,7 @@ async function open(port, sh) {
 (async () => {
   const s = await serve(), port = s.address().port, [mode, list, only] = process.argv.slice(2), save = (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(d, 'base64')); };
   if (mode === 'test') { await Promise.all((only || 'l,p').split(',').map(async k => { const { b, p } = await open(port, SHAPES[k]); for (const t of list.split(',')) save(`film-test/${k}-${t}.webp`, await p.evaluate(([t, w]) => shot(t, w, 0.85), [+t, SHAPES[k].w])); console.log(k, 'points', JSON.stringify(await p.evaluate(() => F.points()))); await b.close(); })); s.close(); return; }
-  const OUT = path.join(ROOT, '../../public/film/v1'), meta = {}, WORKERS = 3;
+  const OUT = path.join(ROOT, '../../public/film/v2'), meta = {}, WORKERS = 3;
   if (mode === 'points') { const f = path.join(OUT, 'film.json'), m = JSON.parse(fs.readFileSync(f)); await Promise.all(Object.keys(SHAPES).map(async k => { const { b, p } = await open(port, SHAPES[k]); m[k].points = await p.evaluate(() => F.points()); await b.close(); })); fs.writeFileSync(f, JSON.stringify(m)); s.close(); return; }
   for (const k of Object.keys(SHAPES)) {
     const sh = SHAPES[k], jobs = []; let points;

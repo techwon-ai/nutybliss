@@ -14,6 +14,28 @@ body.film-page{background:var(--plum);color:var(--cocoa);overflow-x:clip}
 .film-page .promo-bar{background:var(--tang);color:var(--cocoa)}
 :where(.film-page) :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 
+/* skeleton: same layout as the first picture, so nothing jumps when it swaps */
+html.loading{overflow:hidden;scrollbar-gutter:stable}
+.pre{--f:0;position:fixed;inset:0;z-index:200;background:radial-gradient(90% 80% at 50% 50%,#4d1590,#250745 92%);transition:opacity .45s;color:var(--cream)}
+.pre.gone{opacity:0;pointer-events:none}
+.pre::before{content:"";position:absolute;inset:0 0 auto;height:38px;background:var(--tang)} /* the promo bar */
+.pre svg{position:absolute;left:0;top:38px;width:100%;height:100%}
+.sk-p{display:none}
+.sk-b rect,.sk-nav i,.sk-copy i,.sk-copy b{fill:rgba(255,241,217,.13);background:rgba(255,241,217,.13);animation:breathe 1.3s ease-in-out infinite alternate}
+.sk-b rect:nth-child(n+3){animation-delay:.25s}.sk-b rect:nth-child(n+5){animation-delay:.45s}
+@keyframes breathe{to{opacity:.45}}
+.sk-j{fill:rgba(255,241,217,.16)}.sk-lid{fill:#160622}
+.sk-fill{transform:translateY(calc((1 - var(--f))*var(--h) + 14px));transition:transform .4s cubic-bezier(.3,.7,.3,1)}
+.sk-fill path{fill:#d1924b;animation:slosh 1.5s linear infinite}
+@keyframes slosh{to{transform:translateX(-143px)}}
+.pre text{font-family:'Bagel Fat One',sans-serif;fill:var(--cream);paint-order:stroke;stroke:#2a1207;stroke-width:10px;stroke-linejoin:round}
+.sk-nav{position:absolute;top:56px;left:clamp(16px,4vw,44px);right:clamp(16px,4vw,44px);display:flex;gap:10px;align-items:center}
+.sk-nav i{width:74px;height:40px;border-radius:999px}.sk-nav i:first-child{margin-right:auto;height:46px;border-radius:18px}
+.sk-copy{position:absolute;left:clamp(18px,4.4vw,64px);bottom:clamp(26px,6vh,64px);width:min(400px,calc(100vw - 36px));display:flex;flex-wrap:wrap;gap:10px}
+.sk-copy i{width:100%;height:16px;border-radius:8px}.sk-copy i+i{width:64%;margin-right:30%;margin-bottom:8px}.sk-copy b{width:150px;height:50px;border-radius:999px}
+@media (max-aspect-ratio:95/100){.sk-l{display:none}.sk-p{display:block}.sk-copy{left:18px;justify-content:center;bottom:22px}.sk-copy i+i{margin:0 18% 8px}}
+@media (prefers-reduced-motion:reduce){.pre *{animation:none!important}}
+
 /* the film */
 .film{position:relative;height:calc(6.8*76vh + 100vh);background:var(--plum);color:var(--cream)}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(90% 80% at 50% 50%,#5b1ba8,#23063f 90%)}

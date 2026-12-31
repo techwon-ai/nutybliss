@@ -401,6 +401,14 @@ textarea.form-input { resize: vertical; min-height: 120px; }
 }
 .star-rating span.active { color: var(--honey); }
 
+/* ─── SKELETON CARDS: hold the space until the real cards arrive ─── */
+.sk { pointer-events: none; }
+.sk i, .sk b, .pick-sk { display: block; border-radius: 16px; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.28) 50%, transparent 70%) 150% 0 / 250% 100% no-repeat, rgba(140,90,40,0.16); animation: sheen 1.3s linear infinite; }
+.sk i { width: 100%; height: 190px; margin-bottom: 18px; } .sk b { width: 100%; height: 22px; margin-bottom: 12px; } .sk b + b { width: 62%; } .sk b:last-child { width: 100%; height: 50px; border-radius: 999px; margin: 14px 0 0; }
+.pack.sk i, .pack.sk b { background-color: rgba(255,241,217,0.14); } .pick-sk { height: 190px; border-radius: 24px; }
+@keyframes sheen { to { background-position: -100% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .sk i, .sk b, .pick-sk { animation: none; } }
+
 /* ─── LOADING SPINNER ─── */
 .spinner {
   width: 40px; height: 40px; margin: 40px auto;

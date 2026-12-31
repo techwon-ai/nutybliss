@@ -30,7 +30,8 @@
 <link rel="stylesheet" href="/css/style.css" />
 <link rel="stylesheet" href="/css/film.css" />
 <link rel="preload" href="/fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="/film/v1/film.json" as="fetch" crossorigin />
+<style>html{background:#3c0d70}</style>
+<link rel="preload" href="/film/v2/film.json" as="fetch" crossorigin />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"NUTYBLISS","url":"https://nutybliss.pk","logo":"https://nutybliss.pk/images/logo.png","description":"Pakistan's cleanest peanut butter — stone-ground, no palm oil, no added sugar, no preservatives.","contactPoint":{"@type":"ContactPoint","contactType":"customer service","telephone":"+92-342-2649060"}}
 </script>
@@ -56,6 +57,38 @@ src="https://www.facebook.com/tr?id=1159321713757067&ev=PageView&noscript=1"
 <!-- End Meta Pixel Code -->
 </head>
 <body class="film-page in-film">
+<!-- Skeleton shown until the opening of the film is ready; the jar fills as it loads -->
+<div class="pre" id="pre" role="progressbar" aria-label="Loading NUTYBLISS" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <svg class="sk-l" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <clipPath id="jar-l"><rect x="508" y="298" width="286" height="298" rx="43"/></clipPath>
+    <g class="sk-b"><rect x="212" y="328" width="172" height="186" rx="52"/><rect x="392" y="328" width="170" height="180" rx="51"/><rect x="772" y="328" width="142" height="176" rx="43"/><rect x="924" y="328" width="144" height="176" rx="43"/><rect x="1078" y="330" width="156" height="180" rx="47"/><rect x="1242" y="332" width="150" height="186" rx="45"/></g>
+    <rect class="sk-j" x="508" y="298" width="286" height="298" rx="43"/>
+    <g clip-path="url(#jar-l)"><g class="sk-fill" style="--h:298px"><path d="M308 298q71 -26 143 0t143 0t143 0t143 0v358H308z"/></g></g>
+    <rect class="sk-lid" x="505" y="205" width="288" height="86" rx="16"/>
+    <text x="651.0" y="465" text-anchor="middle" font-size="77"><tspan data-pct>0</tspan>%</text>
+  </svg>
+  <svg class="sk-p" viewBox="0 0 720 1440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <clipPath id="jar-p"><rect x="174" y="686" width="372" height="386" rx="56"/></clipPath>
+    <g class="sk-b"><rect x="144" y="148" width="160" height="190" rx="48"/><rect x="320" y="150" width="156" height="184" rx="47"/><rect x="56" y="402" width="146" height="180" rx="44"/><rect x="210" y="402" width="130" height="178" rx="39"/><rect x="350" y="404" width="160" height="180" rx="48"/><rect x="524" y="406" width="150" height="184" rx="45"/></g>
+    <rect class="sk-j" x="174" y="686" width="372" height="386" rx="56"/>
+    <g clip-path="url(#jar-p)"><g class="sk-fill" style="--h:386px"><path d="M-26 686q93 -26 186 0t186 0t186 0t186 0v446H-26z"/></g></g>
+    <rect class="sk-lid" x="174" y="584" width="372" height="92" rx="16"/>
+    <text x="360.0" y="902" text-anchor="middle" font-size="100"><tspan data-pct>0</tspan>%</text>
+  </svg>
+  <div class="sk-nav"><i></i><i></i><i></i></div>
+  <div class="sk-copy"><i></i><i></i><b></b><b></b></div>
+</div>
+<script>
+// Hold the scroll while the skeleton is up. It always lets go after 5 seconds, whatever happens.
+(function () {
+  var root = document.documentElement, pre = document.getElementById('pre'), pct = pre.querySelectorAll('[data-pct]'), open = false;
+  root.classList.add('loading');
+  window.nbLoad = function (f) { var n = Math.round(f * 100); pre.style.setProperty('--f', f); pre.setAttribute('aria-valuenow', n); for (var i = 0; i < pct.length; i++) pct[i].textContent = n; };
+  window.nbOpen = function () { if (open) return; open = true; nbLoad(1); setTimeout(function () { root.classList.remove('loading'); pre.classList.add('gone'); setTimeout(function () { pre.remove(); }, 500); }, 220); };
+  setTimeout(nbOpen, 5000);
+})();
+</script>
+<noscript><style>.pre{display:none}</style></noscript>
 <div id="site-nav"></div>
 
 <!-- The film: scroll plays frames rendered in advance from a 3D set (tools/film) -->
@@ -63,8 +96,8 @@ src="https://www.facebook.com/tr?id=1159321713757067&ev=PageView&noscript=1"
   <div class="stage" id="stage">
     <h1 class="film-h1">Go nuts.</h1>
     <picture class="poster">
-      <source media="(max-aspect-ratio: 95/100)" srcset="/film/v1/p-stop/0.webp" />
-      <img src="/film/v1/l-stop/0.webp" alt="A jar of NUTYBLISS Classic peanut butter standing between giant orange letters that spell Go Nuts" width="1600" height="800" fetchpriority="high" />
+      <source media="(max-aspect-ratio: 95/100)" srcset="/film/v2/p-stop/0.webp" />
+      <img src="/film/v2/l-stop/0.webp" alt="A jar of NUTYBLISS Classic peanut butter standing between giant orange letters that spell Go Nuts" width="1600" height="800" fetchpriority="high" />
     </picture>
     <canvas id="set" aria-hidden="true"></canvas>
 
@@ -166,7 +199,7 @@ src="https://www.facebook.com/tr?id=1159321713757067&ev=PageView&noscript=1"
       <h2>Stack jars, save more</h2>
       <a class="pill" href="/bundles.html">Build your own bundle</a>
     </div>
-    <div class="pack-grid" id="bundles-grid" data-limit="4"></div>
+    <div class="pack-grid" id="bundles-grid" data-limit="4"><div class="pack sk"><i></i><b></b><b></b><b></b></div><div class="pack sk"><i></i><b></b><b></b><b></b></div><div class="pack sk"><i></i><b></b><b></b><b></b></div><div class="pack sk"><i></i><b></b><b></b><b></b></div></div>
   </div>
 </section>
 
