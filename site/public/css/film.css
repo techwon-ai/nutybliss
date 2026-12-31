@@ -38,6 +38,7 @@ body.film-page{background:var(--plum);color:var(--cocoa);overflow-x:clip}
 .pill.line{background:rgba(26,4,48,.42);color:var(--cream);box-shadow:inset 0 0 0 2px var(--cream)}
 .pill.line:hover{background:rgba(26,4,48,.7)}
 .pill.plum{background:var(--plum);color:var(--cream)}.pill.plum:hover{background:#51179a}
+.shot[data-shot=hero],.cue{margin-bottom:34px} /* clears the promo bar on the first screen */
 .cue{position:absolute;right:clamp(18px,4.4vw,64px);bottom:clamp(26px,6vh,64px);font-weight:600;font-size:15px;transition:opacity .3s}
 .cue.off{opacity:0}
 .call{position:absolute;left:0;top:0;opacity:0;pointer-events:none;width:0;height:0}

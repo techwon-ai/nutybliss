@@ -42,6 +42,9 @@ h1, h2, h3, h4 { font-family: 'Bagel Fat One', 'Fredoka', cursive; font-weight: 
   text-transform: uppercase;
 }
 
+.promo-bar span + span::before { content: "|"; margin: 0 12px; opacity: 0.6; }
+@media (max-width: 820px) { .promo-bar span + span { display: none; } }
+
 /* ─── NAV ─── */
 .nav {
   position: sticky;

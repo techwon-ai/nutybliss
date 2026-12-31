@@ -191,7 +191,7 @@ function initFaqAccordion(container) {
 // ── Nav HTML shared ──────────────────────────────────────────────────────────
 function renderNav() {
   return `
-    <div class="promo-bar">🥜 Free delivery above Rs. 1,999 &nbsp;|&nbsp; Pakistan's cleanest peanut butter &nbsp;|&nbsp; Use code NUTY10 for 10% off</div>
+    <div class="promo-bar"><span>Free delivery above Rs. 1,999</span><span>Pakistan's cleanest peanut butter</span><span>Use code NUTY10 for 10% off</span></div>
     <nav class="nav">
       <a href="/index.html" class="nav-logo">
         <img src="/images/logo.webp" alt="NUTYBLISS" style="height:44px;width:auto;object-fit:contain;" />
@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
       var pb=document.querySelector('.promo-bar');
       if(pb){
         if(t.announcementOn===false){pb.style.display='none';}
-        else if(t.promoText){pb.textContent=t.promoText;}
+        else if(t.promoText){pb.replaceChildren.apply(pb,t.promoText.split('|').map(function(x){var e=document.createElement('span');e.textContent=x.trim();return e;}));}
       }
     }catch(e){}
   }
