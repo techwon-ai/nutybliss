@@ -29,3 +29,4 @@ app.use('/api/payment', paymentRoutes);
 app.use('/api', apiRoutes);
 app.get('*', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 app.listen(PORT, () => { console.log(`\n🥜 NUTYBLISS server running at http://localhost:${PORT}\n`); });
+module.exports = app;
