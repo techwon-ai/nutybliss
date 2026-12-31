@@ -73,7 +73,7 @@
   function read() {
     target = Math.min(T.end, Math.max(0, (scrollY - film.offsetTop) / travel() * T.end));
     if (still) target = set.stops.reduce((b, f) => Math.abs(f.t - target) < Math.abs(b - target) ? f.t : b, 0);
-    const n = nav(); if (n) n.classList.toggle('solid', scrollY > film.offsetTop + travel() + 40); wake();
+    const n = nav(), past = scrollY > film.offsetTop + travel() + 40; if (n) n.classList.toggle('solid', past); document.body.classList.toggle('in-film', !past); wake();
   }
   function size() { const d = Math.min(devicePixelRatio || 1, 1.5); canvas.width = Math.round(stage.clientWidth * d); canvas.height = Math.round(stage.clientHeight * d); const k = shape(); if (!set || set.k !== k) { set = prepare(k); shown = null; } read(); }
 

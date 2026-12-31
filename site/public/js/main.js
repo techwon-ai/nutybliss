@@ -11,11 +11,11 @@ const NB_SOCIAL = {
   facebook:  'https://facebook.com/nutybliss',
   tiktok:    'https://tiktok.com/@nutybliss',
   youtube:   'https://youtube.com/@nutybliss',
-  whatsapp:  'https://wa.me/923001234567'
+  whatsapp:  'https://wa.me/923422649060'
 };
 const NB_CONTACT = {
   email: 'business.nutybliss@gmail.com',
-  phone: '+92 300 1234567',
+  phone: '+92 342 2649060',
   address: 'Lahore, Pakistan'
 };
 

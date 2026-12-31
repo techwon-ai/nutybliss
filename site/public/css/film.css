@@ -91,6 +91,8 @@ body.film-page{background:var(--plum);color:var(--cocoa);overflow-x:clip}
 .pack .pr b{font-family:'Bagel Fat One',cursive;font-weight:400;font-size:28px}
 .pack .pill{width:100%}
 
+/* the WhatsApp button waits until the film is over, so it never covers the buy buttons */
+.film-page .wa-float{transition:opacity .25s,visibility .25s}.in-film .wa-float{opacity:0;visibility:hidden}
 /* newsletter */
 .mail{background:var(--tang);text-align:center}
 .mail form{display:flex;gap:10px;max-width:480px;margin:28px auto 0}
