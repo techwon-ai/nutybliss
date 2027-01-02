@@ -251,32 +251,48 @@ async function worker(){ // the admin app's own worker; an older one that sat on
 const keyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const phoneName=()=>/iphone/i.test(navigator.userAgent)?'iPhone':/ipad/i.test(navigator.userAgent)?'iPad':/android/i.test(navigator.userAgent)?'Android phone':'Computer';
 async function drawAlerts(){
-  const box=$('#alertsBox'),card=(t,d,b)=>{box.innerHTML=`<div class="panel" style="margin-bottom:18px"><div class="panel__h" style="flex-wrap:wrap;gap:12px"><div style="flex:1 1 240px;min-width:0"><h2 style="margin:0 0 4px">${t}</h2><p style="margin:0;font-size:14.5px;line-height:1.5;color:#4b5563">${d}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${b||''}</div></div></div>`;};
+  const box=$('#alertsBox');if(!box)return;const card=(t,d,b)=>{box.innerHTML=`<div class="panel" style="margin-bottom:18px"><div class="panel__h" style="flex-wrap:wrap;gap:12px"><div style="flex:1 1 240px;min-width:0"><h2 style="margin:0 0 4px">${t}</h2><p style="margin:0;font-size:14.5px;line-height:1.5;color:#4b5563">${d}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${b||''}</div></div></div>`;};
   if(!canPush)return card('Order alerts',isApple?'On iPhone, alerts need the app on your Home Screen. In Safari tap <b>Share</b>, then <b>Add to Home Screen</b>. Open NB Admin from there and come back to this box.':'This browser can\'t show alerts. Open this page in Chrome.');
   if(Notification.permission==='denied')return card('Order alerts are blocked','Your phone is blocking them for this app. Open your phone or browser settings, allow notifications for nutybliss.pk, then reopen this page.');
   try{
     const g=await worker(),sub=await g.pushManager.getSubscription(),st=await api('/api/admin/push?endpoint='+encodeURIComponent(sub?sub.endpoint:''));
     if(!st.success)throw 0;
-    if(sub&&st.on&&Notification.permission==='granted')card('Order alerts are on','This device gets a notification for every new order, even when the app is closed.'+(st.count>1?` ${st.count} devices are on in total.`:''),'<button class="btn btn--ghost" id="pushTest">Send a test</button><button class="btn btn--ghost" id="pushOff">Turn off</button>');
+    if(sub&&st.on&&Notification.permission==='granted')card('Order alerts are on','This device gets a notification for every new order, even when the app is closed.'+` Phones with alerts on: ${st.count} (${st.labels.map(esc).join(', ')}).`,(st.count>1?'<button class="btn btn--ghost" id="pushAll">Test all phones</button>':'')+'<button class="btn btn--ghost" id="pushTest">Send a test</button><button class="btn btn--ghost" id="pushOff">Turn off</button>');
     else card('Get an alert for every order','Your phone will ring and show the order, even when this app is closed.','<button class="btn" id="pushOn">Turn on order alerts</button>');
   }catch(x){card('Order alerts','Alerts can\'t be reached right now. Please try again in a minute.');}
+}
+async function subscribePhone(){
+  const g=await worker(),old=await g.pushManager.getSubscription();if(old)await old.unsubscribe();
+  const {key:k}=await api('/api/admin/push'),sub=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(k)});
+  const r=await api('/api/admin/push',{method:'POST',body:{subscription:sub.toJSON(),label:phoneName()}});if(!r.success)throw new Error(r.message);
+  localStorage.removeItem('nb_alerts_off');return sub;
 }
 async function pushOn(b){
   b.disabled=true;b.textContent='Turning on…';
   try{
-    if(await Notification.requestPermission()!=='granted'){drawAlerts();return;}
-    const g=await worker(),old=await g.pushManager.getSubscription();if(old)await old.unsubscribe();
-    const {key:k}=await api('/api/admin/push'),sub=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(k)});
-    const r=await api('/api/admin/push',{method:'POST',body:{subscription:sub.toJSON(),label:phoneName()}});if(!r.success)throw new Error(r.message);
-    await api('/api/admin/push/test',{method:'POST',body:{endpoint:sub.endpoint}});toast('Alerts are on. A test is on its way.');
+    if(await Notification.requestPermission()==='granted'){const sub=await subscribePhone();await api('/api/admin/push/test',{method:'POST',body:{endpoint:sub.endpoint}});toast('Alerts are on. A test is on its way.');}
   }catch(x){toast('Could not turn on alerts. Please try again.',1);}
+  if($('#modal [id=pushOn]'))closeModal();
   drawAlerts();
+}
+/* Everyone who installs the admin app gets order alerts: it asks by itself on every opening until they are
+   on, and quietly reconnects a phone that allowed them before. Someone who turned them off is left alone. */
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function askAlerts(){
+  if(!installed||!canPush||Notification.permission==='denied'||localStorage.getItem('nb_alerts_off')||!$('#modal').hidden)return;
+  try{
+    const sub=await (await worker()).pushManager.getSubscription(),st=await api('/api/admin/push?endpoint='+encodeURIComponent(sub?sub.endpoint:''));
+    if(!st.success||(sub&&st.on))return;
+    if(Notification.permission==='granted'){await subscribePhone();return drawAlerts();}
+    if($('#modal').hidden)openModal('Get every order on this phone','<p style="margin:0;font-size:16px;line-height:1.55">Your phone will ring and show each new order, even when this app is closed. Tap the button, then tap <b>Allow</b>.</p>','<button class="btn btn--ghost" data-close>Later</button><button class="btn" id="pushOn">Turn on order alerts</button>');
+  }catch(x){}
 }
 document.addEventListener('click',async e=>{
   if(e.target.id==='pushOn')return pushOn(e.target);
+  if(e.target.id==='pushAll'){const r=await api('/api/admin/push/test',{method:'POST',body:{}});return toast(r.success?`Test sent to ${r.sent} ${r.sent===1?'phone':'phones'}`:'The test could not be sent.',!r.success);}
   if(e.target.id==='pushTest'||e.target.id==='pushOff'){const g=await worker(),sub=await g.pushManager.getSubscription();if(!sub)return drawAlerts();
     if(e.target.id==='pushTest'){const r=await api('/api/admin/push/test',{method:'POST',body:{endpoint:sub.endpoint}});toast(r.success?'Test sent':'The test could not be sent. Turn alerts off and on again.',!r.success);}
-    else{await api('/api/admin/push/off',{method:'POST',body:{endpoint:sub.endpoint}});await sub.unsubscribe();toast('Alerts are off on this device');drawAlerts();}}
+    else{await api('/api/admin/push/off',{method:'POST',body:{endpoint:sub.endpoint}});await sub.unsubscribe();localStorage.setItem('nb_alerts_off','1');toast('Alerts are off on this device');drawAlerts();}}
 });
 function openFromHash(){const m=/^#order-([\w-]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname);CUR='orders';render();const row=document.querySelector(`[data-order="${m[1]}"]`);if(row)row.click();}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',async e=>{if(!key())return;
@@ -324,8 +340,8 @@ document.addEventListener('input',e=>{if(e.target.id==='t_purple')$('#t_purple_h
 $('#sideToggle').addEventListener('click',()=>$('#side').classList.toggle('is-on'));
 $('#signOut').addEventListener('click',()=>{sessionStorage.removeItem('nb_admin');localStorage.removeItem('nb_admin');location.reload();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('#lPass').value.trim();if(!p)return;$('#loginBtn').disabled=true;$('#loginErr').textContent='';sessionStorage.setItem('nb_admin',p);const ok=await tryAuth();$('#loginBtn').disabled=false;if(ok){if($('#lKeep').checked)localStorage.setItem('nb_admin',p);$('#login').hidden=true;$('#app').hidden=false;render();openFromHash();}else{sessionStorage.removeItem('nb_admin');$('#loginErr').textContent='Wrong password. Try again.';}});
-(async function(){if(key()&&await tryAuth()){$('#app').hidden=false;render();openFromHash();}else{$('#login').hidden=false;$('#lPass').focus();}})();
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('#lPass').value.trim();if(!p)return;$('#loginBtn').disabled=true;$('#loginErr').textContent='';sessionStorage.setItem('nb_admin',p);const ok=await tryAuth();$('#loginBtn').disabled=false;if(ok){if($('#lKeep').checked)localStorage.setItem('nb_admin',p);$('#login').hidden=true;$('#app').hidden=false;render();openFromHash();askAlerts();}else{sessionStorage.removeItem('nb_admin');$('#loginErr').textContent='Wrong password. Try again.';}});
+(async function(){if(key()&&await tryAuth()){$('#app').hidden=false;render();openFromHash();askAlerts();}else{$('#login').hidden=false;$('#lPass').focus();}})();
 
 /* ---- Admin app (PWA): install button + service worker ---- */
 (function(){

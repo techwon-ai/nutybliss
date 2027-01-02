@@ -189,7 +189,7 @@ router.delete('/admin/orders/:id', admin, safe(async (req, res) => {
 // ORDER ALERTS: which phones get a notification for every order
 router.get('/admin/push', admin, safe(async (req, res) => {
   const [key, list] = [await push.publicKey(), await push.devices()];
-  res.json({ success: true, key, count: list.length, on: list.some(d => d.endpoint === req.query.endpoint) });
+  res.json({ success: true, key, count: list.length, labels: list.map(d => d.label || 'Phone'), on: list.some(d => d.endpoint === req.query.endpoint) });
 }));
 router.post('/admin/push', admin, safe(async (req, res) => {
   const { subscription, label } = req.body || {};
