@@ -101,7 +101,10 @@
   }).catch(e => { console.error('[film]', e); window.nbOpen && nbOpen(); });
 
   // live prices from the admin catalogue
-  fetch('/api/products').then(r => r.json()).then(({ data }) => $$('[data-price]').forEach(el => { const x = data.find(d => d.id === el.dataset.price); if (x) el.firstElementChild.textContent = formatPrice(x.price); })).catch(() => {});
+  fetch('/api/products').then(r => r.json()).then(({ data }) => {
+    $$('[data-price]').forEach(el => { const x = data.find(d => d.id === el.dataset.price); if (x) el.firstElementChild.textContent = formatPrice(x.price); });
+    $$('[data-from]').forEach(el => { const prices = data.filter(d => d.slug === el.dataset.from && d.inStock !== false).map(d => d.price); if (prices.length) el.textContent = 'from ' + formatPrice(Math.min(...prices)); });
+  }).catch(() => {});
   $('news-form').addEventListener('submit', async e => {
     e.preventDefault(); const msg = $('news-msg'), email = $('news-email').value;
     try {
