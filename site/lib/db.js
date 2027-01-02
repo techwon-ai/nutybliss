@@ -22,6 +22,7 @@ const SCHEMA = `
     items jsonb NOT NULL DEFAULT '[]', subtotal integer NOT NULL DEFAULT 0, discount integer NOT NULL DEFAULT 0, coupon text,
     shipping integer NOT NULL DEFAULT 0, total integer NOT NULL DEFAULT 0, tracker text, created_at timestamptz NOT NULL DEFAULT now());
   CREATE INDEX IF NOT EXISTS orders_created_at ON orders (created_at DESC);
+  CREATE TABLE IF NOT EXISTS push_devices (endpoint text PRIMARY KEY, sub jsonb NOT NULL, label text, created_at timestamptz NOT NULL DEFAULT now());
   CREATE TABLE IF NOT EXISTS store_data (name text PRIMARY KEY, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());`;
 async function query(text, params) {
   if (!enabled) throw new Error('No database is connected');

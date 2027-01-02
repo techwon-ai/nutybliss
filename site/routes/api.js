@@ -6,6 +6,7 @@ const { faqs } = require('../data/faq');
 const orderStore = require('../lib/orders');
 const catalog = require('../lib/catalog');
 const pricing = require('../lib/pricing');
+const push = require('../lib/push');
 
 // time plus a random tail, so two orders in the same moment never share a number
 const newOrderId = () => 'NB' + Date.now() + Math.floor(100 + Math.random() * 900);
@@ -137,6 +138,7 @@ router.post('/orders', safe(async (req, res) => {
   const order = { orderId: newOrderId(), ...sum, customer: { name, email, phone, address, pincode, city, state }, status: 'confirmed', method: 'cod', placedAt: new Date().toISOString() };
   // Only confirm an order that is actually stored. The cart is kept so the customer can retry.
   if (!(await orderStore.saveOrder(order))) return res.status(503).json({ success: false, message: "We couldn't save your order just now, so nothing has been placed. Your cart is safe. Please try again in a few minutes." });
+  push.newOrder(order);
   req.session.cart = [];
   res.json({ success: true, data: order, message: 'Order placed successfully!' });
 }));
@@ -182,6 +184,22 @@ router.get('/admin/orders', admin, safe(async (_req, res) => {
 router.delete('/admin/orders/:id', admin, safe(async (req, res) => {
   const gone = await orderStore.removeOrder(req.params.id);
   res.status(gone ? 200 : 404).json(gone ? { success: true } : { success: false, message: 'Order not found' });
+}));
+
+// ORDER ALERTS: which phones get a notification for every order
+router.get('/admin/push', admin, safe(async (req, res) => {
+  const [key, list] = [await push.publicKey(), await push.devices()];
+  res.json({ success: true, key, count: list.length, on: list.some(d => d.endpoint === req.query.endpoint) });
+}));
+router.post('/admin/push', admin, safe(async (req, res) => {
+  const { subscription, label } = req.body || {};
+  if (!push.valid(subscription)) return res.status(400).json({ success: false, message: 'This device did not give a valid address for alerts.' });
+  await push.add(subscription, label); res.json({ success: true });
+}));
+router.post('/admin/push/off', admin, safe(async (req, res) => { await push.remove(String((req.body || {}).endpoint || '')); res.json({ success: true }); }));
+router.post('/admin/push/test', admin, safe(async (req, res) => {
+  const sent = await push.send({ title: 'Order alerts are working', body: 'You will see a message like this for every new order.', tag: 'test', url: '/admin.html' }, String((req.body || {}).endpoint || ''));
+  res.json({ success: sent > 0, sent });
 }));
 
 // one call that powers the whole admin panel

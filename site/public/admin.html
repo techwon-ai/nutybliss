@@ -90,6 +90,7 @@ img{display:block;max-width:100%}button{background:none;border:0;cursor:pointer;
 @media (max-width:1100px){.cards4{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
 @media (max-width:860px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;width:250px;z-index:50;transform:translateX(-100%);transition:.25s}.side.is-on{transform:none}.bar__burger{display:block}.views{padding:16px}.bar{padding:12px 16px}.f2{grid-template-columns:1fr}}
 @media (max-width:560px){.cards4{grid-template-columns:1fr}}
+.btn--ghost:hover,.btn--ghost:active{background:#f3f4f6;color:#111827}
 </style>
 </head>
 <body>
@@ -98,6 +99,7 @@ img{display:block;max-width:100%}button{background:none;border:0;cursor:pointer;
 <p class="login__mark">NUTYBLISS</p><p class="login__sub">Store Admin</p>
 <label for="lPass">Admin password</label>
 <input type="password" id="lPass" autocomplete="current-password" required />
+<label style="display:flex;align-items:center;gap:9px;margin:12px 0 2px;font-size:14px;font-weight:500;cursor:pointer"><input type="checkbox" id="lKeep" style="width:18px;height:18px;margin:0;flex:none" />Keep me signed in on this phone</label>
 <button class="btn btn--full" type="submit" id="loginBtn">Sign in</button>
 <p class="login__err" id="loginErr" role="alert"></p>
 </form>
@@ -117,7 +119,7 @@ img{display:block;max-width:100%}button{background:none;border:0;cursor:pointer;
 <div class="toast" id="toast" role="status"></div>
 <script>
 const $=s=>document.querySelector(s);
-const key=()=>sessionStorage.getItem('nb_admin')||'';
+const key=()=>sessionStorage.getItem('nb_admin')||localStorage.getItem('nb_admin')||'';
 const rs=n=>'Rs. '+Number(n||0).toLocaleString('en-PK');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const JAR={classic:'/images/jar-classic.webp',crunchy:'/images/jar-crunchy.webp',honey:'/images/jar-honey.webp',choco:'/images/jar-choco.webp',chocoChip:'/images/jar-chocoChip.webp'};
@@ -143,7 +145,7 @@ function renderNav(){
 
 /* ---------- auth + load ---------- */
 async function tryAuth(){try{const j=await api('/api/admin/data');Object.assign(D,j.data);D._blob=j.storageBlob;D._db=j.storageDb;return true;}catch(e){return false;}}
-function norm(o){const c=o.customer||{};return{id:o.order_id||o.orderId||o.id||'',date:o.created_at||o.placedAt||o.date||'',name:o.name||c.name||'',email:o.email||c.email||'',phone:o.phone||c.phone||'',address:o.address||c.address||'',city:o.city||c.city||'',stateR:o.state||c.state||'',pincode:o.pincode||c.pincode||'',items:o.items||[],shipping:o.shipping,total:Number(o.total||0),method:o.method||'cod',status:o.status||'pending'};}
+function norm(o){const c=o.customer||{};return{id:o.order_id||o.orderId||o.id||'',date:o.created_at||o.placedAt||o.date||'',name:o.name||c.name||'',email:o.email||c.email||'',phone:o.phone||c.phone||'',address:o.address||c.address||'',city:o.city||c.city||'',stateR:o.state||c.state||'',pincode:o.pincode||c.pincode||'',items:o.items||[],shipping:o.shipping,discount:Number(o.discount||0),coupon:o.coupon||'',total:Number(o.total||0),method:o.method||'cod',status:o.status||'pending'};}
 function orders(){return (D.orders||[]).map(norm);}
 function customers(){const m=new Map();for(const o of orders()){const k=(o.email||o.phone||o.name||'?').toLowerCase();if(!m.has(k))m.set(k,{name:o.name,email:o.email,phone:o.phone,city:o.city,orders:0,spent:0,last:''});const c=m.get(k);c.orders++;c.spent+=o.total;if(!c.last||new Date(o.date)>new Date(c.last))c.last=o.date;}return[...m.values()].sort((a,b)=>b.spent-a.spent);}
 
@@ -158,6 +160,7 @@ const V={};
 V.dashboard=()=>{const os=orders();const rev=os.reduce((s,o)=>s+o.total,0);const pend=os.filter(o=>!['confirmed','delivered'].includes(o.status)).length;const note=D._db?'<span class="pill pill--ok">Orders database connected</span>':'<span class="pill pill--warn">Orders database offline: orders can\'t be saved</span>';const note2=D._blob?'<span class="pill pill--ok">Admin edits are saved</span>':'<span class="pill pill--bad">Admin edits won\'t save</span>';
  const tf={};os.forEach(o=>(o.items||[]).forEach(i=>{tf[i.name||'?']=(tf[i.name||'?']||0)+(i.qty||1)}));const top=Object.entries(tf).sort((a,b)=>b[1]-a[1]).slice(0,5);
  return `<div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">${note} ${note2}</div>
+ <div id="alertsBox"></div>
  <div class="cards4">
  <div class="stat"><div><div class="stat__label">Total Orders</div><div class="stat__value purple">${os.length}</div><div class="stat__sub">${pend} pending</div></div><div class="stat__icon purple">📦</div></div>
  <div class="stat"><div><div class="stat__label">Revenue</div><div class="stat__value green">${rs(rev)}</div><div class="stat__sub">all-time</div></div><div class="stat__icon green">💰</div></div>
@@ -206,7 +209,7 @@ V.seo=()=>{const s=D.seo||{};return panel('SEO',null,`<div class="panel__b"><div
  <div class="fld"><label>Keywords</label><input type="text" id="s_kw" value="${esc(s.keywords||'')}"></div>
  <div><button class="btn" id="saveSeo">Save SEO</button></div></div></div>`);};
 
-function render(){$('#views').innerHTML=`<section class="view is-on">${(V[CUR]||V.dashboard)()}</section>`;$('#viewTitle').textContent=(NAV.find(n=>n[0]===CUR)||[])[2]||'Dashboard';renderNav();}
+function render(){$('#views').innerHTML=`<section class="view is-on">${(V[CUR]||V.dashboard)()}</section>`;$('#viewTitle').textContent=(NAV.find(n=>n[0]===CUR)||[])[2]||'Dashboard';renderNav();if($('#alertsBox'))drawAlerts();}
 function go(v){CUR=v;$('#side').classList.remove('is-on');render();}
 
 /* ---------- product/bundle modals ---------- */
@@ -236,12 +239,56 @@ function readBundleForm(){const items=$('#b_items').value.split('\n').map(x=>x.t
 
 async function reload(){await tryAuth();render();}
 
+/* ---------- order alerts on this phone ---------- */
+const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isApple=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function worker(){ // the admin app's own worker; an older one that sat on the whole shop is removed
+  for(const g of await navigator.serviceWorker.getRegistrations()){const w=g.active||g.waiting||g.installing;if(new URL(g.scope).pathname==='/'&&w&&w.scriptURL.endsWith('/sw-admin.js'))await g.unregister();}
+  const g=await navigator.serviceWorker.register('/sw-admin.js',{scope:'/admin'});
+  if(!g.active)await new Promise(ok=>{const w=g.installing||g.waiting;w.addEventListener('statechange',()=>{if(w.state==='activated')ok();});});
+  return g;
+}
+const keyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const phoneName=()=>/iphone/i.test(navigator.userAgent)?'iPhone':/ipad/i.test(navigator.userAgent)?'iPad':/android/i.test(navigator.userAgent)?'Android phone':'Computer';
+async function drawAlerts(){
+  const box=$('#alertsBox'),card=(t,d,b)=>{box.innerHTML=`<div class="panel" style="margin-bottom:18px"><div class="panel__h" style="flex-wrap:wrap;gap:12px"><div style="flex:1 1 240px;min-width:0"><h2 style="margin:0 0 4px">${t}</h2><p style="margin:0;font-size:14.5px;line-height:1.5;color:#4b5563">${d}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${b||''}</div></div></div>`;};
+  if(!canPush)return card('Order alerts',isApple?'On iPhone, alerts need the app on your Home Screen. In Safari tap <b>Share</b>, then <b>Add to Home Screen</b>. Open NB Admin from there and come back to this box.':'This browser can\'t show alerts. Open this page in Chrome.');
+  if(Notification.permission==='denied')return card('Order alerts are blocked','Your phone is blocking them for this app. Open your phone or browser settings, allow notifications for nutybliss.pk, then reopen this page.');
+  try{
+    const g=await worker(),sub=await g.pushManager.getSubscription(),st=await api('/api/admin/push?endpoint='+encodeURIComponent(sub?sub.endpoint:''));
+    if(!st.success)throw 0;
+    if(sub&&st.on&&Notification.permission==='granted')card('Order alerts are on','This device gets a notification for every new order, even when the app is closed.'+(st.count>1?` ${st.count} devices are on in total.`:''),'<button class="btn btn--ghost" id="pushTest">Send a test</button><button class="btn btn--ghost" id="pushOff">Turn off</button>');
+    else card('Get an alert for every order','Your phone will ring and show the order, even when this app is closed.','<button class="btn" id="pushOn">Turn on order alerts</button>');
+  }catch(x){card('Order alerts','Alerts can\'t be reached right now. Please try again in a minute.');}
+}
+async function pushOn(b){
+  b.disabled=true;b.textContent='Turning on…';
+  try{
+    if(await Notification.requestPermission()!=='granted'){drawAlerts();return;}
+    const g=await worker(),old=await g.pushManager.getSubscription();if(old)await old.unsubscribe();
+    const {key:k}=await api('/api/admin/push'),sub=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(k)});
+    const r=await api('/api/admin/push',{method:'POST',body:{subscription:sub.toJSON(),label:phoneName()}});if(!r.success)throw new Error(r.message);
+    await api('/api/admin/push/test',{method:'POST',body:{endpoint:sub.endpoint}});toast('Alerts are on. A test is on its way.');
+  }catch(x){toast('Could not turn on alerts. Please try again.',1);}
+  drawAlerts();
+}
+document.addEventListener('click',async e=>{
+  if(e.target.id==='pushOn')return pushOn(e.target);
+  if(e.target.id==='pushTest'||e.target.id==='pushOff'){const g=await worker(),sub=await g.pushManager.getSubscription();if(!sub)return drawAlerts();
+    if(e.target.id==='pushTest'){const r=await api('/api/admin/push/test',{method:'POST',body:{endpoint:sub.endpoint}});toast(r.success?'Test sent':'The test could not be sent. Turn alerts off and on again.',!r.success);}
+    else{await api('/api/admin/push/off',{method:'POST',body:{endpoint:sub.endpoint}});await sub.unsubscribe();toast('Alerts are off on this device');drawAlerts();}}
+});
+function openFromHash(){const m=/^#order-([\w-]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname);CUR='orders';render();const row=document.querySelector(`[data-order="${m[1]}"]`);if(row)row.click();}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',async e=>{if(!key())return;
+  if(e.data.type==='order'){await tryAuth();if($('#modal').hidden)render();}
+  if(e.data.type==='open'){await tryAuth();location.hash=new URL(e.data.url,location.origin).hash;openFromHash();}});
+
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
  const nav=e.target.closest('[data-view]');if(nav)return go(nav.dataset.view);
  const gt=e.target.closest('[data-goto]');if(gt)return go(gt.dataset.goto);
  if(e.target.closest('[data-close]'))return closeModal();
- const ord=e.target.closest('[data-order]');if(ord){const o=orders().find(x=>x.id===ord.dataset.order);if(o){const items=(o.items||[]).map(i=>`<div class="row"><span>${i.qty||1}× ${esc(i.name||'')} ${esc(i.size||'')}</span><span>${rs((i.price||0)*(i.qty||1))}</span></div>`).join('');const tel=(o.phone||'').replace(/[^0-9]/g,'');openModal('Order '+o.id,`<dl class="dl"><dt>Status</dt><dd>${sp(o.status)} ${mp(o.method)}</dd><dt>Placed</dt><dd>${o.date?new Date(o.date).toLocaleString('en-PK'):'—'}</dd><dt>Customer</dt><dd>${esc(o.name)||'—'}</dd><dt>Phone</dt><dd>${esc(o.phone)||'—'}</dd><dt>Email</dt><dd>${esc(o.email)||'—'}</dd><dt>Address</dt><dd>${esc([o.address,o.city,o.stateR,o.pincode].filter(Boolean).join(', '))||'—'}</dd></dl><div class="oitems">${items||''}<div class="row tot"><span>Total</span><span>${rs(o.total)}</span></div></div>`,`<button class="btn btn--ghost" data-del-order="${esc(o.id)}">Delete order</button>`+(tel?`<a class="btn btn--ghost" target="_blank" rel="noopener" href="https://wa.me/${tel.startsWith('92')?tel:'92'+tel.replace(/^0/,'')}">WhatsApp</a><button class="btn" data-close>Close</button>`:'<button class="btn" data-close>Close</button>'));}return;}
+ const ord=e.target.closest('[data-order]');if(ord){const o=orders().find(x=>x.id===ord.dataset.order);if(o){const items=(o.items||[]).map(i=>`<div class="row"><span>${i.qty||1}× ${esc(i.name||'')} ${esc(i.size||'')}</span><span>${rs((i.price||0)*(i.qty||1))}</span></div>`).join('');const tel=(o.phone||'').replace(/[^0-9]/g,'');openModal('Order '+o.id,`<dl class="dl"><dt>Status</dt><dd>${sp(o.status)} ${mp(o.method)}</dd><dt>Placed</dt><dd>${o.date?new Date(o.date).toLocaleString('en-PK'):'—'}</dd><dt>Customer</dt><dd>${esc(o.name)||'—'}</dd><dt>Phone</dt><dd>${esc(o.phone)||'—'}</dd><dt>Email</dt><dd>${esc(o.email)||'—'}</dd><dt>Address</dt><dd>${esc([o.address,o.city,o.stateR,o.pincode].filter(Boolean).join(', '))||'—'}</dd></dl><div class="oitems">${items||''}${o.discount?`<div class="row"><span>Discount ${esc(o.coupon)}</span><span>−${rs(o.discount)}</span></div>`:''}${o.shipping!=null?`<div class="row"><span>Delivery</span><span>${Number(o.shipping)?rs(o.shipping):'Free'}</span></div>`:''}<div class="row tot"><span>Total</span><span>${rs(o.total)}</span></div></div>`,`<button class="btn btn--ghost" data-del-order="${esc(o.id)}">Delete order</button>`+(tel?`<a class="btn btn--ghost" target="_blank" rel="noopener" href="https://wa.me/${tel.startsWith('92')?tel:'92'+tel.replace(/^0/,'')}">WhatsApp</a><button class="btn" data-close>Close</button>`:'<button class="btn" data-close>Close</button>'));}return;}
  const dor=e.target.closest('[data-del-order]');if(dor){if(!confirm('Delete this order for good? It will also leave your sales figures.'))return;try{await api('/api/admin/orders/'+encodeURIComponent(dor.dataset.delOrder),{method:'DELETE'});closeModal();toast('Order deleted');await reload();}catch(x){toast('Could not delete the order',1);}return;}
  // PRODUCTS
  if(e.target.closest('[data-add-product]')){openModal('Add product',productForm({}),'<button class="btn btn--ghost" data-close>Cancel</button><button class="btn" id="saveProduct">Save</button>');return;}
@@ -275,14 +322,14 @@ function courForm(c){c=c||{};return `<div class="f"><div class="f2"><div class="
 // live color sync
 document.addEventListener('input',e=>{if(e.target.id==='t_purple')$('#t_purple_h').value=e.target.value;if(e.target.id==='t_orange')$('#t_orange_h').value=e.target.value;});
 $('#sideToggle').addEventListener('click',()=>$('#side').classList.toggle('is-on'));
-$('#signOut').addEventListener('click',()=>{sessionStorage.removeItem('nb_admin');location.reload();});
+$('#signOut').addEventListener('click',()=>{sessionStorage.removeItem('nb_admin');localStorage.removeItem('nb_admin');location.reload();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('#lPass').value.trim();if(!p)return;$('#loginBtn').disabled=true;$('#loginErr').textContent='';sessionStorage.setItem('nb_admin',p);const ok=await tryAuth();$('#loginBtn').disabled=false;if(ok){$('#login').hidden=true;$('#app').hidden=false;render();}else{sessionStorage.removeItem('nb_admin');$('#loginErr').textContent='Wrong password. Try again.';}});
-(async function(){if(key()&&await tryAuth()){$('#app').hidden=false;render();}else{$('#login').hidden=false;$('#lPass').focus();}})();
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('#lPass').value.trim();if(!p)return;$('#loginBtn').disabled=true;$('#loginErr').textContent='';sessionStorage.setItem('nb_admin',p);const ok=await tryAuth();$('#loginBtn').disabled=false;if(ok){if($('#lKeep').checked)localStorage.setItem('nb_admin',p);$('#login').hidden=true;$('#app').hidden=false;render();openFromHash();}else{sessionStorage.removeItem('nb_admin');$('#loginErr').textContent='Wrong password. Try again.';}});
+(async function(){if(key()&&await tryAuth()){$('#app').hidden=false;render();openFromHash();}else{$('#login').hidden=false;$('#lPass').focus();}})();
 
 /* ---- Admin app (PWA): install button + service worker ---- */
 (function(){
-  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw-admin.js').catch(function(){});});}
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){worker().catch(function(){});});}
   var standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
   if(standalone)return;
   var deferred=null;

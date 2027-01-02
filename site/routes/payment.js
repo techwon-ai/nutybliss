@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const router = express.Router();
 const pricing = require('../lib/pricing');
 const orderStore = require('../lib/orders');
+const push = require('../lib/push');
 const API_KEY=process.env.SAFEPAY_API_KEY||'', SECRET=process.env.SAFEPAY_SECRET||'', WEBHOOK_SECRET=process.env.SAFEPAY_WEBHOOK_SECRET||'';
 const ENV=(process.env.SAFEPAY_ENV||'production').toLowerCase();
 const API_HOST=ENV==='sandbox'?'https://sandbox.api.getsafepay.com':'https://api.getsafepay.com';
@@ -54,12 +55,12 @@ router.get('/safepay/callback',async(req,res)=>{
   if(!order&&req.session.pendingOrder&&req.session.pendingOrder.orderId===orderId)order=req.session.pendingOrder;
   if(!order)return res.redirect('/cart.html?payment=error');
   const paid=await verifyPaid(order.tracker);
-  if(paid){order.status='confirmed';await saveOrder(order);req.session.cart=[];req.session.pendingOrder=null;return res.redirect(`/cart.html?payment=success&order_id=${orderId}`);}
+  if(paid){const first=order.status!=='confirmed';order.status='confirmed';await saveOrder(order);if(first)push.newOrder(order);req.session.cart=[];req.session.pendingOrder=null;return res.redirect(`/cart.html?payment=success&order_id=${orderId}`);}
   return res.redirect(`/cart.html?payment=failed&order_id=${orderId}`);
 });
 router.post('/safepay/webhook',async(req,res)=>{
   if(WEBHOOK_SECRET){const sig=req.get('X-SFPY-Signature')||req.get('x-sfpy-signature')||'';const exp=crypto.createHmac('sha256',WEBHOOK_SECRET).update(req.rawBody||Buffer.from(JSON.stringify(req.body))).digest('hex');const ok=sig&&crypto.timingSafeEqual(Buffer.from(sig.padEnd(exp.length).slice(0,exp.length)),Buffer.from(exp));if(!ok){return res.status(401).json({received:false});}}
-  try{const data=req.body?.data||req.body||{};const orderId=data?.metadata?.order_id||data?.order_id;if(orderId){const order=await loadOrder(orderId);if(order){const paid=await verifyPaid(order.tracker||data.tracker);order.status=paid?'confirmed':(order.status||'pending');await saveOrder(order);}}}catch(e){console.error('[safepay] webhook',e);}
+  try{const data=req.body?.data||req.body||{};const orderId=data?.metadata?.order_id||data?.order_id;if(orderId){const order=await loadOrder(orderId);if(order){const paid=await verifyPaid(order.tracker||data.tracker);const first=paid&&order.status!=='confirmed';order.status=paid?'confirmed':(order.status||'pending');await saveOrder(order);if(first)push.newOrder(order);}}}catch(e){console.error('[safepay] webhook',e);}
   res.json({received:true});
 });
 router.get('/order/:orderId',async(req,res)=>{const order=await loadOrder(req.params.orderId);if(!order)return res.status(404).json({success:false,message:'Order not found'});res.json({success:true,data:{orderId:order.orderId,status:order.status,total:order.total}});}); // no customer details: anyone can call this
