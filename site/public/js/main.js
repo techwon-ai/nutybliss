@@ -266,9 +266,7 @@ function renderFooter() {
             </div>
             <div style="margin-top:14px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--orange);margin-bottom:8px;">Accepted Payments</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <span style="background:rgba(245,234,208,0.08);border:1px solid rgba(245,234,208,0.25);color:var(--bg);padding:4px 9px;border-radius:5px;font-size:11px;">Visa</span>
-              <span style="background:rgba(245,234,208,0.08);border:1px solid rgba(245,234,208,0.25);color:var(--bg);padding:4px 9px;border-radius:5px;font-size:11px;">Mastercard</span>
-              <span style="background:rgba(245,234,208,0.08);border:1px solid rgba(245,234,208,0.25);color:var(--bg);padding:4px 9px;border-radius:5px;font-size:11px;">COD</span>
+              <span style="background:rgba(245,234,208,0.08);border:1px solid rgba(245,234,208,0.25);color:var(--bg);padding:4px 9px;border-radius:5px;font-size:11px;">Cash on Delivery</span>
             </div>
           </div>
         </div>

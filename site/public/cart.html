@@ -79,6 +79,7 @@
 .free-ship-progress { height:8px;background:rgba(42,22,8,0.1);border-radius:999px;
   border:1px solid var(--ink);margin-top:6px;overflow:hidden; }
 .free-ship-fill { height:100%;background:var(--leaf);border-radius:999px;transition:width 0.5s; }
+.card-only[hidden] { display:none !important; }
 .coupon-row { display:flex;gap:8px;margin-bottom:14px; }
 .coupon-input { flex:1;padding:10px 14px;border:2px solid var(--ink);border-radius:999px;
   font-family:'Fredoka',sans-serif;font-size:13px;font-weight:600;background:var(--bg);
@@ -217,8 +218,8 @@ src="https://www.facebook.com/tr?id=1159321713757067&ev=PageView&noscript=1"
       <div class="form-group" style="margin-bottom:0;">
         <label class="form-label">Payment Method *</label>
         <div class="pay-methods" id="pay-methods">
-          <label class="pay-option" id="pay-visa">
-            <input type="radio" name="payment" value="visa" checked />
+          <label class="pay-option card-only" id="pay-visa" hidden>
+            <input type="radio" name="payment" value="visa" />
             <div class="pay-option-inner">
               <span class="pay-icon">💳</span>
               <div>
@@ -229,7 +230,7 @@ src="https://www.facebook.com/tr?id=1159321713757067&ev=PageView&noscript=1"
             </div>
           </label>
           <label class="pay-option" id="pay-cod">
-            <input type="radio" name="payment" value="cod" />
+            <input type="radio" name="payment" value="cod" checked />
             <div class="pay-option-inner">
               <span class="pay-icon">💵</span>
               <div>
@@ -241,7 +242,7 @@ src="https://www.facebook.com/tr?id=1159321713757067&ev=PageView&noscript=1"
           </label>
         </div>
         <!-- Online payment: card details are entered securely on Safepay's page -->
-        <div id="visa-fields" style="margin-top:14px;">
+        <div id="visa-fields" style="margin-top:14px;display:none;">
           <div style="background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;">
             <span style="font-size:24px;">🔒</span>
             <div style="font-size:13px;font-weight:600;color:var(--ink-soft);line-height:1.5;">
@@ -256,7 +257,7 @@ src="https://www.facebook.com/tr?id=1159321713757067&ev=PageView&noscript=1"
         Place Order →
       </button>
       <p style="font-size:12px;font-weight:500;color:var(--ink-soft);text-align:center;margin-top:12px;">
-        🔒 Secure checkout · Visa &amp; Mastercard accepted · Free returns within 7 days
+        🔒 Secure checkout · Cash on Delivery<span class="card-only" hidden> · Visa &amp; Mastercard</span> · Free returns within 7 days
       </p>
     </form>
   </div>
@@ -497,19 +498,10 @@ document.getElementById('checkout-form').addEventListener('submit', async e => {
   }
 });
 
-// Only show the card option when online payment is configured (keeps COD working meanwhile)
-(async () => {
-  try {
-    const s = await (await fetch('/api/payment/status')).json();
-    if (!s.enabled) {
-      const visa = document.getElementById('pay-visa');
-      if (visa) visa.style.display = 'none';
-      const cod = document.querySelector('input[name="payment"][value="cod"]');
-      if (cod) { cod.checked = true; cod.dispatchEvent(new Event('change', { bubbles: true })); }
-      const vf = document.getElementById('visa-fields'); if (vf) vf.style.display = 'none';
-    }
-  } catch(_) {}
-})();
+// Cash on Delivery is the default. The card option appears only when live card payment is on.
+fetch('/api/payment/status').then(r => r.json()).then(s => {
+  if (s.enabled) document.querySelectorAll('.card-only').forEach(el => { el.hidden = false; });
+}).catch(() => {});
 
 // Handle the outcome after returning from Safepay
 (() => {

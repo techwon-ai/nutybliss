@@ -8,7 +8,9 @@ const ENV=(process.env.SAFEPAY_ENV||'production').toLowerCase();
 const API_HOST=ENV==='sandbox'?'https://sandbox.api.getsafepay.com':'https://api.getsafepay.com';
 const CHECKOUT_HOST=ENV==='sandbox'?'https://sandbox.api.getsafepay.com':'https://getsafepay.com';
 const PAISA_PER_RUPEE=100;
-function isConfigured(){return Boolean(API_KEY&&SECRET);}
+// Cards are offered only with live Safepay keys. In sandbox no money moves, so a test card
+// would look like a paid order. Setting SAFEPAY_ENV=production turns cards back on everywhere.
+function cardsLive(){return Boolean(API_KEY&&SECRET)&&ENV!=='sandbox';}
 function siteUrl(req){return (process.env.SITE_URL||`${req.protocol}://${req.get('host')}`).replace(/\/$/,'');}
 function getCart(req){if(!req.session.cart)req.session.cart=[];return req.session.cart;}
 const KV_URL=process.env.KV_REST_API_URL||'',KV_TOKEN=process.env.KV_REST_API_TOKEN||'';
@@ -24,9 +26,9 @@ async function loadOrder(orderId){
   if(kvEnabled){const r=await fetch(`${KV_URL}/get/order:${orderId}`,{headers:{Authorization:`Bearer ${KV_TOKEN}`}});const j=await r.json().catch(()=>({}));if(!j||j.result==null)return null;try{return typeof j.result==='string'?JSON.parse(j.result):j.result;}catch{return null;}}
   return memStore.get(orderId)||null;
 }
-router.get('/status',(_req,res)=>{res.json({enabled:isConfigured(),env:ENV,storage:orderStore.enabled?'postgres':(kvEnabled?'kv':'memory')});});
+router.get('/status',(_req,res)=>{res.json({enabled:cardsLive(),env:ENV,storage:orderStore.enabled?'postgres':(kvEnabled?'kv':'memory')});});
 router.post('/safepay/create',async(req,res)=>{
-  if(!isConfigured())return res.status(503).json({success:false,message:'Online payment is not configured yet.'});
+  if(!cardsLive())return res.status(503).json({success:false,message:'Card payment is not available right now. Please choose Cash on Delivery.'});
   const cart=getCart(req); if(!cart.length)return res.status(400).json({success:false,message:'Your cart is empty.'});
   const {name,email,phone,address,city,state,pincode}=req.body;
   if(!name||!email||!phone||!address||!city||!state||!pincode)return res.status(400).json({success:false,message:'Please fill in all delivery details.'});
