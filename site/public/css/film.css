@@ -101,6 +101,45 @@ html.loading{overflow:hidden;scrollbar-gutter:stable}
   .flav-row li{flex:0 0 min(36vw,190px);scroll-snap-align:start}
 }
 
+/* NUTYBLISS vs others: an orange board with our column standing taller than the rest */
+.flavs{padding-bottom:clamp(40px,5vw,72px)}
+.versus{background:var(--cream);padding:clamp(56px,7vw,104px) clamp(18px,5vw,72px) clamp(110px,13vw,200px)}
+.vs{max-width:1080px;margin:0 auto;background:var(--tang);border-radius:44px;padding:34px 44px 30px;color:var(--cocoa)}
+.vs table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.vs th,.vs td{padding:17px 14px;text-align:center;font-size:18px;line-height:1.3;font-weight:500;vertical-align:middle}
+.vs tbody th{text-align:left;padding-left:0;font-weight:700}
+.vs tbody th,.vs tbody td{border-top:2px solid rgba(42,18,7,.2)}
+.vs thead th{vertical-align:bottom;font-family:'Bagel Fat One',cursive;font-weight:400;font-size:clamp(24px,2.5vw,34px)}
+.vs .vs-h{text-align:left;padding-left:0;vertical-align:middle}
+.vs h2{font-size:clamp(38px,4.3vw,62px)}
+.vs .us{background:var(--plum);color:var(--cream);position:relative}
+.vs tbody .us{border-top-color:rgba(255,241,217,.22);font-weight:700;font-size:19px}
+.vs thead .us{color:var(--sun)}
+.vs thead .us::before,.vs tbody tr:last-child .us::after{content:"";position:absolute;left:0;right:0;height:66px;background:var(--plum);z-index:0}
+.vs thead .us::before{bottom:calc(100% - 1px);border-radius:36px 36px 0 0}
+.vs tbody tr:last-child .us::after{top:calc(100% - 1px);height:52px;border-radius:0 0 36px 36px}
+.vs-pic{display:flex;justify-content:center;align-items:flex-end;height:150px;margin-bottom:14px;position:relative;z-index:1}
+.vs-pic svg{height:128px;width:auto}
+.vs-pic{--w:clamp(176px,18.5vw,236px)}
+.vs-pic img{position:absolute;max-width:none;width:var(--w);bottom:calc(var(--w)*-.178);left:50%;margin-left:calc(var(--w)/-2);filter:drop-shadow(0 10px 12px rgba(20,2,30,.5))}
+.vs-pic img:nth-child(1){transform:translateX(calc(var(--w)*-.27)) scale(.84) rotate(-6deg)}.vs-pic img:nth-child(2){transform:translateX(calc(var(--w)*.27)) scale(.84) rotate(6deg)}
+.vs td{text-wrap:balance}.vs h2 span{white-space:nowrap}.vs h2{line-height:.95}
+.vs-note{max-width:1000px;margin:84px auto 0;font-size:15px;line-height:1.5;color:#6b3e1e;text-align:center;text-wrap:balance}
+@media (max-width:760px){
+  .vs{padding:26px 0 0;border-radius:32px}
+  .vs table,.vs thead,.vs tbody{display:block}
+  .vs tr{display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(90deg,transparent 50%,var(--plum) 50%)}
+  .vs thead tr{background:none}
+  .vs .vs-h{grid-column:1/-1;text-align:center;padding:0 16px 18px}
+  .vs thead .us{border-radius:28px 28px 0 0}.vs thead .us::before{display:none}
+  .vs thead th{padding:18px 8px 12px;font-size:23px}
+  .vs-pic{height:112px;margin-bottom:10px}.vs-pic svg{height:100px}.vs-pic{--w:164px}.versus{overflow-x:clip}
+  .vs tbody th{grid-column:1/-1;margin:0 14px;padding:9px 12px;text-align:center;border:0;border-radius:999px;background:var(--cream);font-size:16px}
+  .vs tbody td,.vs tbody .us{border:0;padding:12px 12px 20px;font-size:16px;display:flex;align-items:center;justify-content:center}
+  .vs tbody tr:last-child{border-radius:0 0 32px 32px}.vs tbody tr:last-child .us{border-radius:0 0 32px 0}.vs tbody tr:last-child .us::after{display:none}
+  .vs-note{margin-top:26px}
+}
+
 /* recipe */
 .recipe{background:var(--sun)}
 .recipe .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:end}
