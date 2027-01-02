@@ -19,4 +19,5 @@ async function getOrder(id) {
   } catch (e) { console.error('[orders] get', e.message); return null; }
 }
 const listOrders = (limit = 200) => db.query('SELECT * FROM orders ORDER BY created_at DESC LIMIT $1', [limit]).catch(e => { console.error('[orders] list', e.message); return []; });
-module.exports = { enabled: db.enabled, healthy: db.healthy, saveOrder, getOrder, listOrders };
+const removeOrder = async id => (await db.query('DELETE FROM orders WHERE order_id = $1 RETURNING order_id', [id])).length > 0;
+module.exports = { removeOrder, enabled: db.enabled, healthy: db.healthy, saveOrder, getOrder, listOrders };

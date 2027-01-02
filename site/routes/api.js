@@ -179,6 +179,11 @@ router.get('/admin/orders', admin, safe(async (_req, res) => {
   res.json({ success: true, count: list.length, data: list, storage: orderStore.enabled ? 'postgres' : 'none' });
 }));
 
+router.delete('/admin/orders/:id', admin, safe(async (req, res) => {
+  const gone = await orderStore.removeOrder(req.params.id);
+  res.status(gone ? 200 : 404).json(gone ? { success: true } : { success: false, message: 'Order not found' });
+}));
+
 // one call that powers the whole admin panel
 router.get('/admin/data', admin, safe(async (_req, res) => {
   const [products, bundles, theme, seo, discounts, couriers, messages, subscribers, orders] = await Promise.all([
